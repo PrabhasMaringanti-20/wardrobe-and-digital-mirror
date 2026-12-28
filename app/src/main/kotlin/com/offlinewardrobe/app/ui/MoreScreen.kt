@@ -164,7 +164,7 @@ fun RestorePreviewBody(preview: RestorePreview, onRestore: (RestorePolicy) -> Un
         if (preview.hasNew) Button({ onRestore(RestorePolicy.KEEP_MINE) }, Modifier.fillMaxWidth()) { Text("Add new items only") }
         if (preview.hasChanges) {
             OutlinedButton({ onRestore(RestorePolicy.USE_BACKUP) }, Modifier.fillMaxWidth()) { Text("Add new and replace different") }
-            Text("Replacing swaps the ${preview.count(preview.garments, RestoreStatus.CHANGED)} different items and ${preview.count(preview.outfits, RestoreStatus.CHANGED)} different outfits for the versions in the file. You can undo it until you close the app.", style = MaterialTheme.typography.bodySmall)
+            Text("Replacing uses the file's version of everything marked \"Different\". You can undo it until you close the app.", style = MaterialTheme.typography.bodySmall)
         }
         TextButton(onCancel, Modifier.fillMaxWidth()) { Text("Cancel") }
     }

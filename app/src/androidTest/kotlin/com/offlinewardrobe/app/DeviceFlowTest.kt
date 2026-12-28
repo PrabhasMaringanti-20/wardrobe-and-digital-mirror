@@ -73,6 +73,8 @@ class DeviceFlowTest {
     @Test fun photographCropAndSaveWithTheCameraInAirplaneMode() {
         assumeTrue("Turn airplane mode on first", Global.getInt(app.contentResolver, Global.AIRPLANE_MODE_ON, 0) == 1)
         tap("Add your first item")
+        tap("Take photo") // In the closet: opens the camera.
+        await(hasText("Lay items flat", substring = true))
         await(hasText("Take photo") and isEnabled())
         rule.onNode(hasText("Take photo") and isEnabled()).performClick()
         await(hasTestTag("crop-editor"))
