@@ -1,0 +1,28 @@
+Demo wardrobe, everything clean
+  5 shirts x 5 trousers x 3 footwear = 75 base combinations
+  listed and distinct: 75
+  full outfits counted separately: 6
+
+Maroon polo marked dirty
+  4 x 5 x 3 = 60 base combinations, 1 dirty piece hidden
+
+Top five, occasion: any
+  83  White Oxford shirt + Navy chinos + Brown Derby shoes  [Two neutrals, Light and dark contrast, Pieces share a tag, Not worn lately, Includes a favourite]
+  83  Sky blue shirt + Navy chinos + Brown Derby shoes  [Neutral with a colour, Light and dark contrast, Pieces share a tag, Not worn lately, Includes a favourite]
+  83  Mustard linen shirt + Navy chinos + White sneakers  [Neutral with a colour, Light and dark contrast, Pieces share a tag, Not worn lately, Includes a favourite]
+  83  Mustard linen shirt + Navy chinos + Black sandals  [Neutral with a colour, Light and dark contrast, Pieces share a tag, Not worn lately, Includes a favourite]
+  79  White Oxford shirt + Charcoal formals + Brown Derby shoes  [Two neutrals, Light and dark contrast, Pieces share a tag, Not worn lately, Includes a favourite]
+
+Top five, occasion: work
+  117  White Oxford shirt + Navy chinos + Brown Derby shoes  [Two neutrals, Light and dark contrast, Tagged for this occasion, Not worn lately, Includes a favourite]
+  117  Sky blue shirt + Navy chinos + Brown Derby shoes  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately, Includes a favourite]
+  113  White Oxford shirt + Charcoal formals + Brown Derby shoes  [Two neutrals, Light and dark contrast, Tagged for this occasion, Not worn lately, Includes a favourite]
+  113  Sky blue shirt + Charcoal formals + Brown Derby shoes  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately]
+  101  White Oxford shirt + Beige chinos + Brown Derby shoes  [Two neutrals, Tagged for this occasion, Not worn lately, Includes a favourite]
+
+Top five, occasion: casual
+  117  Mustard linen shirt + Navy chinos + White sneakers  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately, Includes a favourite]
+  117  Mustard linen shirt + Navy chinos + Black sandals  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately, Includes a favourite]
+  113  Maroon polo + Beige chinos + White sneakers  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately]
+  113  Maroon polo + Beige chinos + Black sandals  [Neutral with a colour, Light and dark contrast, Tagged for this occasion, Not worn lately]
+  105  Green striped tee + Navy chinos + White sneakers  [Neutral with a colour, Tagged for this occasion, Not worn lately, Includes a favourite]

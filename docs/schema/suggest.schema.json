@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /suggest request and response",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "maxResults",
+        "items"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "occasion": {
+          "enum": [
+            "work",
+            "casual",
+            "festive",
+            "sport"
+          ]
+        },
+        "maxResults": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "items": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "object",
+            "required": [
+              "ref",
+              "slot",
+              "tags"
+            ],
+            "properties": {
+              "ref": {
+                "type": "string",
+                "pattern": "^(top|bottom|footwear|full_body)-[0-9]+$",
+                "description": "Made up for this one request."
+              },
+              "slot": {
+                "enum": [
+                  "TOP",
+                  "BOTTOM",
+                  "FOOTWEAR",
+                  "FULL_BODY"
+                ]
+              },
+              "colour": {
+                "enum": [
+                  "black",
+                  "charcoal",
+                  "grey",
+                  "light_grey",
+                  "white",
+                  "cream",
+                  "beige",
+                  "tan",
+                  "brown",
+                  "navy",
+                  "maroon",
+                  "red",
+                  "coral",
+                  "pink",
+                  "magenta",
+                  "orange",
+                  "mustard",
+                  "yellow",
+                  "olive",
+                  "green",
+                  "mint",
+                  "teal",
+                  "sky",
+                  "blue",
+                  "denim",
+                  "purple",
+                  "lavender"
+                ]
+              },
+              "tags": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "work",
+                    "casual",
+                    "festive",
+                    "sport"
+                  ]
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "response": {
+      "type": "object",
+      "required": [
+        "schemaVersion",
+        "suggestions"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "suggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "refs"
+            ],
+            "properties": {
+              "refs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "minItems": 2
+              },
+              "note": {
+                "type": "string",
+                "description": "Plain text. The app keeps the first 60 characters."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/request"
+    },
+    {
+      "$ref": "#/$defs/response"
+    }
+  ]
+}

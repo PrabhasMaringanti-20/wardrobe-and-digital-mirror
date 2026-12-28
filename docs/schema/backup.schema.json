@@ -1,0 +1,443 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Offline wardrobe backup.json",
+  "description": "The data file inside a backup ZIP. Photos sit beside it at the paths listed in images. Unknown properties are ignored when reading; a higher schemaVersion is refused.",
+  "type": "object",
+  "required": [
+    "format",
+    "schemaVersion",
+    "createdAt",
+    "appVersion",
+    "wardrobe",
+    "images"
+  ],
+  "properties": {
+    "format": {
+      "const": "offline-wardrobe-backup"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "createdAt": {
+      "type": "integer",
+      "description": "Milliseconds since 1970-01-01 UTC."
+    },
+    "appVersion": {
+      "type": "string"
+    },
+    "wardrobe": {
+      "type": "object",
+      "description": "Every row of the six tables. A missing list means empty.",
+      "required": [],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/category"
+          }
+        },
+        "garments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/garment"
+          }
+        },
+        "outfits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outfit"
+          }
+        },
+        "outfitItems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outfitItem"
+          }
+        },
+        "wearEvents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/wearEvent"
+          }
+        },
+        "cleanStates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cleanState"
+          }
+        }
+      }
+    },
+    "images": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "bytes",
+          "sha256"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^images/(originals|crops)/[0-9a-f]{64}\\.(jpg|png|webp|heic)$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 41943040
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "silhouette": {
+      "description": "Body outline settings, or null.",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "required": [],
+          "properties": {
+            "shoulders": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "waist": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "hips": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "legs": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "visible": {
+              "type": "boolean"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "category": {
+      "type": "object",
+      "description": "Table category.",
+      "required": [
+        "id",
+        "name",
+        "defaultSlot",
+        "sortOrder"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "defaultSlot": {
+          "enum": [
+            "TOP",
+            "BOTTOM",
+            "FOOTWEAR",
+            "FULL_BODY",
+            "LAYER",
+            "ACCESSORY"
+          ]
+        },
+        "sortOrder": {
+          "type": "integer"
+        }
+      }
+    },
+    "garment": {
+      "type": "object",
+      "description": "Table garment. Items cropped from one photo share originalFile.",
+      "required": [
+        "id",
+        "name",
+        "categoryId",
+        "slot",
+        "originalFile",
+        "cropFile",
+        "crop",
+        "hideBackground",
+        "colourKey",
+        "colourHex",
+        "colourConfirmed",
+        "tags",
+        "favourite",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "categoryId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "slot": {
+          "enum": [
+            "TOP",
+            "BOTTOM",
+            "FOOTWEAR",
+            "FULL_BODY",
+            "LAYER",
+            "ACCESSORY"
+          ]
+        },
+        "originalFile": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}\\.(jpg|png|webp|heic)$",
+          "description": "File name in images/originals/. The first part is the file's SHA-256."
+        },
+        "cropFile": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}\\.(jpg|png|webp|heic)$",
+          "description": "File name in images/crops/. The first part is the file's SHA-256."
+        },
+        "crop": {
+          "type": "object",
+          "description": "Crop edges as fractions of the upright original. Each side is at least 0.05 long.",
+          "required": [
+            "left",
+            "top",
+            "right",
+            "bottom"
+          ],
+          "properties": {
+            "left": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "top": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "right": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bottom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "hideBackground": {
+          "type": "boolean"
+        },
+        "colourKey": {
+          "enum": [
+            "black",
+            "charcoal",
+            "grey",
+            "light_grey",
+            "white",
+            "cream",
+            "beige",
+            "tan",
+            "brown",
+            "navy",
+            "maroon",
+            "red",
+            "coral",
+            "pink",
+            "magenta",
+            "orange",
+            "mustard",
+            "yellow",
+            "olive",
+            "green",
+            "mint",
+            "teal",
+            "sky",
+            "blue",
+            "denim",
+            "purple",
+            "lavender"
+          ]
+        },
+        "colourHex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "colourConfirmed": {
+          "type": "boolean",
+          "description": "False means the app estimated the colour, and the app labels it Approx."
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "favourite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Milliseconds since 1970-01-01 UTC."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Milliseconds since 1970-01-01 UTC."
+        }
+      }
+    },
+    "outfit": {
+      "type": "object",
+      "description": "Table outfit.",
+      "required": [
+        "id",
+        "name",
+        "favourite",
+        "createdAt",
+        "updatedAt"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "favourite": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "integer",
+          "description": "Milliseconds since 1970-01-01 UTC."
+        },
+        "updatedAt": {
+          "type": "integer",
+          "description": "Milliseconds since 1970-01-01 UTC."
+        }
+      }
+    },
+    "outfitItem": {
+      "type": "object",
+      "description": "Table outfit_item. One garment per slot in an outfit.",
+      "required": [
+        "outfitId",
+        "garmentId",
+        "slot",
+        "position"
+      ],
+      "properties": {
+        "outfitId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "garmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "slot": {
+          "enum": [
+            "TOP",
+            "BOTTOM",
+            "FOOTWEAR",
+            "FULL_BODY",
+            "LAYER",
+            "ACCESSORY"
+          ]
+        },
+        "position": {
+          "type": "integer"
+        }
+      }
+    },
+    "wearEvent": {
+      "type": "object",
+      "description": "Table wear_event. PLANNED names an outfit for a day; WORN names one garment that was worn.",
+      "required": [
+        "id",
+        "epochDay",
+        "kind"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "epochDay": {
+          "type": "integer",
+          "description": "Days since 1970-01-01."
+        },
+        "kind": {
+          "enum": [
+            "PLANNED",
+            "WORN"
+          ]
+        },
+        "outfitId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "garmentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "cleanState": {
+      "type": "object",
+      "description": "Table clean_state.",
+      "required": [
+        "garmentId",
+        "state",
+        "changedAt"
+      ],
+      "properties": {
+        "garmentId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,64}$"
+        },
+        "state": {
+          "enum": [
+            "CLEAN",
+            "DIRTY"
+          ]
+        },
+        "changedAt": {
+          "type": "integer",
+          "description": "Milliseconds since 1970-01-01 UTC."
+        }
+      }
+    }
+  }
+}

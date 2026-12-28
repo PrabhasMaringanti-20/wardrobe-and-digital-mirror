@@ -1,0 +1,135 @@
+{
+    "schemaVersion": 1,
+    "occasion": "work",
+    "maxResults": 5,
+    "items": [
+        {
+            "ref": "top-1",
+            "slot": "TOP",
+            "colour": "white",
+            "tags": [
+                "work",
+                "festive"
+            ]
+        },
+        {
+            "ref": "top-2",
+            "slot": "TOP",
+            "colour": "sky",
+            "tags": [
+                "work"
+            ]
+        },
+        {
+            "ref": "top-3",
+            "slot": "TOP",
+            "colour": "maroon",
+            "tags": [
+                "casual"
+            ]
+        },
+        {
+            "ref": "top-4",
+            "slot": "TOP",
+            "colour": "green",
+            "tags": [
+                "casual",
+                "sport"
+            ]
+        },
+        {
+            "ref": "top-5",
+            "slot": "TOP",
+            "colour": "mustard",
+            "tags": [
+                "casual",
+                "festive"
+            ]
+        },
+        {
+            "ref": "bottom-1",
+            "slot": "BOTTOM",
+            "colour": "navy",
+            "tags": [
+                "work",
+                "casual"
+            ]
+        },
+        {
+            "ref": "bottom-2",
+            "slot": "BOTTOM",
+            "colour": "charcoal",
+            "tags": [
+                "work"
+            ]
+        },
+        {
+            "ref": "bottom-3",
+            "slot": "BOTTOM",
+            "colour": "beige",
+            "tags": [
+                "work",
+                "casual"
+            ]
+        },
+        {
+            "ref": "bottom-4",
+            "slot": "BOTTOM",
+            "colour": "denim",
+            "tags": [
+                "casual"
+            ]
+        },
+        {
+            "ref": "bottom-5",
+            "slot": "BOTTOM",
+            "colour": "olive",
+            "tags": [
+                "casual",
+                "sport"
+            ]
+        },
+        {
+            "ref": "footwear-1",
+            "slot": "FOOTWEAR",
+            "colour": "brown",
+            "tags": [
+                "work",
+                "festive"
+            ]
+        },
+        {
+            "ref": "footwear-2",
+            "slot": "FOOTWEAR",
+            "colour": "white",
+            "tags": [
+                "casual",
+                "sport"
+            ]
+        },
+        {
+            "ref": "footwear-3",
+            "slot": "FOOTWEAR",
+            "colour": "black",
+            "tags": [
+                "casual"
+            ]
+        },
+        {
+            "ref": "full_body-1",
+            "slot": "FULL_BODY",
+            "colour": "teal",
+            "tags": [
+                "festive"
+            ]
+        },
+        {
+            "ref": "full_body-2",
+            "slot": "FULL_BODY",
+            "colour": "magenta",
+            "tags": [
+                "festive"
+            ]
+        }
+    ]
+}

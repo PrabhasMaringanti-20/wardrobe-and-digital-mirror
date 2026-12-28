@@ -1,0 +1,889 @@
+{
+    "format": "offline-wardrobe-backup",
+    "schemaVersion": 1,
+    "createdAt": 1767225600000,
+    "appVersion": "demo",
+    "wardrobe": {
+        "categories": [
+            {
+                "id": "shirts",
+                "name": "Shirts",
+                "defaultSlot": "TOP",
+                "sortOrder": 0
+            },
+            {
+                "id": "trousers",
+                "name": "Trousers",
+                "defaultSlot": "BOTTOM",
+                "sortOrder": 1
+            },
+            {
+                "id": "footwear",
+                "name": "Footwear",
+                "defaultSlot": "FOOTWEAR",
+                "sortOrder": 2
+            },
+            {
+                "id": "ethnic",
+                "name": "Ethnic wear",
+                "defaultSlot": "FULL_BODY",
+                "sortOrder": 3
+            },
+            {
+                "id": "layers",
+                "name": "Layers",
+                "defaultSlot": "LAYER",
+                "sortOrder": 4
+            },
+            {
+                "id": "accessories",
+                "name": "Accessories",
+                "defaultSlot": "ACCESSORY",
+                "sortOrder": 5
+            }
+        ],
+        "garments": [
+            {
+                "id": "demo-shirt-1",
+                "name": "White Oxford shirt",
+                "categoryId": "shirts",
+                "slot": "TOP",
+                "originalFile": "b7b72740278a64f6c0d2f0325617885f2252be868223bbc84298b8138b053fd8.jpg",
+                "cropFile": "afda1439d5faf2b4960c8bcb0e1c9284fc264e188bef515b233dff1c31644d98.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.123636365,
+                    "right": 0.94222224,
+                    "bottom": 0.87545455
+                },
+                "hideBackground": true,
+                "colourKey": "white",
+                "colourHex": "#F6F6F4",
+                "colourConfirmed": false,
+                "tags": [
+                    "work",
+                    "festive"
+                ],
+                "favourite": true,
+                "createdAt": 1767225600000,
+                "updatedAt": 1767225600000
+            },
+            {
+                "id": "demo-shirt-2",
+                "name": "Sky blue shirt",
+                "categoryId": "shirts",
+                "slot": "TOP",
+                "originalFile": "14a6ec948a17affcb2d7925387d92f8d5352e588d67748470eae006c31f43b93.jpg",
+                "cropFile": "4581bca872369a56e3cbaf1c754c05eb538336439d58b8bafcd78f2477242a49.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.123636365,
+                    "right": 0.94222224,
+                    "bottom": 0.87545455
+                },
+                "hideBackground": true,
+                "colourKey": "sky",
+                "colourHex": "#94C1E8",
+                "colourConfirmed": false,
+                "tags": [
+                    "work"
+                ],
+                "favourite": false,
+                "createdAt": 1767225601000,
+                "updatedAt": 1767225601000
+            },
+            {
+                "id": "demo-shirt-3",
+                "name": "Maroon polo",
+                "categoryId": "shirts",
+                "slot": "TOP",
+                "originalFile": "c39d87517dea90079e2eedea5840cc7ddded7b70ffe1dca3b382bc03bb872468.jpg",
+                "cropFile": "d461aea9b536094b76e86bb69650a5ccec51e12046ad57d6829b7a056031b604.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.10818182,
+                    "right": 0.94222224,
+                    "bottom": 0.89181817
+                },
+                "hideBackground": true,
+                "colourKey": "maroon",
+                "colourHex": "#6B1B2B",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225602000,
+                "updatedAt": 1767225602000
+            },
+            {
+                "id": "demo-shirt-4",
+                "name": "Green striped tee",
+                "categoryId": "shirts",
+                "slot": "TOP",
+                "originalFile": "996f7820ebcef14350bdce7bdc68a553845e6e29648aba9d73d403de2ca30e50.jpg",
+                "cropFile": "87cd3204f66a340b0a26212627c90788246c4d47f55e23f01bd525ccf4ec4488.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.10818182,
+                    "right": 0.94222224,
+                    "bottom": 0.89181817
+                },
+                "hideBackground": true,
+                "colourKey": "green",
+                "colourHex": "#2F7D46",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual",
+                    "sport"
+                ],
+                "favourite": false,
+                "createdAt": 1767225603000,
+                "updatedAt": 1767225603000
+            },
+            {
+                "id": "demo-shirt-5",
+                "name": "Mustard linen shirt",
+                "categoryId": "shirts",
+                "slot": "TOP",
+                "originalFile": "56000ce1e35f78a8ba63dee6b69d793d6ce3c96d84cb1ea558ac034f0692da4f.jpg",
+                "cropFile": "ce93a0e976324ebd71d1701eec360e8f500546b1b3abc9278effb2ef0f5e38ea.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.123636365,
+                    "right": 0.94222224,
+                    "bottom": 0.87545455
+                },
+                "hideBackground": true,
+                "colourKey": "mustard",
+                "colourHex": "#CC9A23",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual",
+                    "festive"
+                ],
+                "favourite": false,
+                "createdAt": 1767225604000,
+                "updatedAt": 1767225604000
+            },
+            {
+                "id": "demo-trousers-1",
+                "name": "Navy chinos",
+                "categoryId": "trousers",
+                "slot": "BOTTOM",
+                "originalFile": "f03905ebde5a4c30f5109aaee93339068f7fb5965ddde0ec002b6cf500468f37.jpg",
+                "cropFile": "11d03e2671b3d90b0edb414424c9561729da80dfcc34c14bcd35605345993c9c.png",
+                "crop": {
+                    "left": 0.24666667,
+                    "top": 0.06,
+                    "right": 0.75333333,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "navy",
+                "colourHex": "#1F2B4D",
+                "colourConfirmed": false,
+                "tags": [
+                    "work",
+                    "casual"
+                ],
+                "favourite": true,
+                "createdAt": 1767225605000,
+                "updatedAt": 1767225605000
+            },
+            {
+                "id": "demo-trousers-2",
+                "name": "Charcoal formals",
+                "categoryId": "trousers",
+                "slot": "BOTTOM",
+                "originalFile": "65f033b67514649270a18607275b4e46b87d86650c6849a90b0378ec061aeb0b.jpg",
+                "cropFile": "a1368e9a4daccd8455150d466bfc52ec6610d2086fc64ae12fdd366fe8233753.png",
+                "crop": {
+                    "left": 0.24666667,
+                    "top": 0.06,
+                    "right": 0.75333333,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "charcoal",
+                "colourHex": "#44474C",
+                "colourConfirmed": false,
+                "tags": [
+                    "work"
+                ],
+                "favourite": false,
+                "createdAt": 1767225606000,
+                "updatedAt": 1767225606000
+            },
+            {
+                "id": "demo-trousers-3",
+                "name": "Beige chinos",
+                "categoryId": "trousers",
+                "slot": "BOTTOM",
+                "originalFile": "f91cb2f12058a2dacb60b68a9d33d7925eb5223f2b3f7ea5b42e09de8a6d0726.jpg",
+                "cropFile": "99ee90630d8a3261dcc4e33d251cd01592525585c27847ca120c8b84e42b9e1c.png",
+                "crop": {
+                    "left": 0.24666667,
+                    "top": 0.06,
+                    "right": 0.75333333,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "beige",
+                "colourHex": "#CDB591",
+                "colourConfirmed": false,
+                "tags": [
+                    "work",
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225607000,
+                "updatedAt": 1767225607000
+            },
+            {
+                "id": "demo-trousers-4",
+                "name": "Blue jeans",
+                "categoryId": "trousers",
+                "slot": "BOTTOM",
+                "originalFile": "bee4bd82eb670df68355f696bb947740937bcf6ab801665509f6c6eb108bbd26.jpg",
+                "cropFile": "eaabdeb6d273fd27d8bd9dfb11ea7843a763c95dcbc2df5a6a3d1b8e9df4e190.png",
+                "crop": {
+                    "left": 0.24666667,
+                    "top": 0.06,
+                    "right": 0.75333333,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "denim",
+                "colourHex": "#4C6684",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225608000,
+                "updatedAt": 1767225608000
+            },
+            {
+                "id": "demo-trousers-5",
+                "name": "Olive cargos",
+                "categoryId": "trousers",
+                "slot": "BOTTOM",
+                "originalFile": "32b1ee35a2d19b883e72a2d22269d722ebffaea6ae11b1ed1a4a89fdef692694.jpg",
+                "cropFile": "44df994278ab43bf85fb93039194196f29172c2e75f8f5c8d3cfce58fafb4018.png",
+                "crop": {
+                    "left": 0.06,
+                    "top": 0.06,
+                    "right": 0.44,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "olive",
+                "colourHex": "#6C6B35",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual",
+                    "sport"
+                ],
+                "favourite": false,
+                "createdAt": 1767225609000,
+                "updatedAt": 1767225609000
+            },
+            {
+                "id": "demo-shoes-1",
+                "name": "Brown Derby shoes",
+                "categoryId": "footwear",
+                "slot": "FOOTWEAR",
+                "originalFile": "c7bc198dd662b22dcb1ba4a929f393858e26b027bd7958a4ce2e37442912c975.jpg",
+                "cropFile": "688733cc9bfdf5c53dc18030b735059ae285548ae1ae63fa46147d159fa53b8a.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.32272726,
+                    "right": 0.94222224,
+                    "bottom": 0.67636365
+                },
+                "hideBackground": true,
+                "colourKey": "brown",
+                "colourHex": "#65432B",
+                "colourConfirmed": false,
+                "tags": [
+                    "work",
+                    "festive"
+                ],
+                "favourite": false,
+                "createdAt": 1767225610000,
+                "updatedAt": 1767225610000
+            },
+            {
+                "id": "demo-shoes-2",
+                "name": "White sneakers",
+                "categoryId": "footwear",
+                "slot": "FOOTWEAR",
+                "originalFile": "83eac37b50a6e2194fbff5e7d3c60a70f0c2432eb9804281c1717694e275d09f.jpg",
+                "cropFile": "a5c79ed1c9b660d5162431dd9fba425185a08a004c1feda124bf9c5ec8d77c85.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.32272726,
+                    "right": 0.94222224,
+                    "bottom": 0.67636365
+                },
+                "hideBackground": true,
+                "colourKey": "white",
+                "colourHex": "#F6F6F4",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual",
+                    "sport"
+                ],
+                "favourite": false,
+                "createdAt": 1767225611000,
+                "updatedAt": 1767225611000
+            },
+            {
+                "id": "demo-shoes-3",
+                "name": "Black sandals",
+                "categoryId": "footwear",
+                "slot": "FOOTWEAR",
+                "originalFile": "32b1ee35a2d19b883e72a2d22269d722ebffaea6ae11b1ed1a4a89fdef692694.jpg",
+                "cropFile": "0e0d394b560410efac149a9087445ccd1da8ac29de25496b92abaa2ab197afb2.png",
+                "crop": {
+                    "left": 0.52666664,
+                    "top": 0.3790909,
+                    "right": 0.9741667,
+                    "bottom": 0.6209091
+                },
+                "hideBackground": true,
+                "colourKey": "black",
+                "colourHex": "#17181A",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225612000,
+                "updatedAt": 1767225612000
+            },
+            {
+                "id": "demo-ethnic-1",
+                "name": "Teal kurta set",
+                "categoryId": "ethnic",
+                "slot": "FULL_BODY",
+                "originalFile": "fe40c25dda48fc906e48e12e00ab15470106069f7b4a4db0168e1fee40d16017.jpg",
+                "cropFile": "5a297b5d1776b369c9ef6b24f93a925dd13c5919bafef0c91ce527601fc91cac.png",
+                "crop": {
+                    "left": 0.17333333,
+                    "top": 0.06,
+                    "right": 0.82666665,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "teal",
+                "colourHex": "#1C7C80",
+                "colourConfirmed": false,
+                "tags": [
+                    "festive"
+                ],
+                "favourite": true,
+                "createdAt": 1767225613000,
+                "updatedAt": 1767225613000
+            },
+            {
+                "id": "demo-ethnic-2",
+                "name": "Magenta saree",
+                "categoryId": "ethnic",
+                "slot": "FULL_BODY",
+                "originalFile": "cbaf9f5e151f6f55079ab339dc2f2763b8c3703f8224ec392764f501e437582c.jpg",
+                "cropFile": "c4c6a37e3bc900b432da0c5ca0a0940b8aeeb02fbee4628749e1ec8402ea3aaa.png",
+                "crop": {
+                    "left": 0.17333333,
+                    "top": 0.06,
+                    "right": 0.82666665,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "magenta",
+                "colourHex": "#B82A78",
+                "colourConfirmed": false,
+                "tags": [
+                    "festive"
+                ],
+                "favourite": false,
+                "createdAt": 1767225614000,
+                "updatedAt": 1767225614000
+            },
+            {
+                "id": "demo-layer-1",
+                "name": "Charcoal blazer",
+                "categoryId": "layers",
+                "slot": "LAYER",
+                "originalFile": "d4c6b808909f792eeedfa70c90b7dffe5a9c5780f99d996488896f71fe09fa2b.jpg",
+                "cropFile": "ddced8609f96f004796e8de27e0fbb89433bdd80116cc6530ed399a1d5ddd8c2.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.13181818,
+                    "right": 0.94222224,
+                    "bottom": 0.8681818
+                },
+                "hideBackground": true,
+                "colourKey": "charcoal",
+                "colourHex": "#44474C",
+                "colourConfirmed": false,
+                "tags": [
+                    "work"
+                ],
+                "favourite": false,
+                "createdAt": 1767225615000,
+                "updatedAt": 1767225615000
+            },
+            {
+                "id": "demo-layer-2",
+                "name": "Tan overshirt",
+                "categoryId": "layers",
+                "slot": "LAYER",
+                "originalFile": "c275ebd63153039a9c6cfc375713c02de5ca2787203da5a3dd74806f906a02e3.jpg",
+                "cropFile": "5c826afa92cf38ee6fd5970eb7dfd27222d3ecfae05f02ffd1ab2d7ba34306c2.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.13181818,
+                    "right": 0.94222224,
+                    "bottom": 0.8681818
+                },
+                "hideBackground": true,
+                "colourKey": "tan",
+                "colourHex": "#B07C46",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225616000,
+                "updatedAt": 1767225616000
+            },
+            {
+                "id": "demo-accessory-1",
+                "name": "Sunglasses",
+                "categoryId": "accessories",
+                "slot": "ACCESSORY",
+                "originalFile": "7b45d49c1dde7afab08c54b5df561929ed8aece009227766651fe07a8831dde5.jpg",
+                "cropFile": "2041aecafe50577c7a691cef28599a23c048887923344e1d3fafba978d0a0ebb.png",
+                "crop": {
+                    "left": 0.05888889,
+                    "top": 0.33727273,
+                    "right": 0.94222224,
+                    "bottom": 0.6618182
+                },
+                "hideBackground": true,
+                "colourKey": "black",
+                "colourHex": "#17181A",
+                "colourConfirmed": false,
+                "tags": [
+                    "casual"
+                ],
+                "favourite": false,
+                "createdAt": 1767225617000,
+                "updatedAt": 1767225617000
+            },
+            {
+                "id": "demo-accessory-2",
+                "name": "Coral scarf",
+                "categoryId": "accessories",
+                "slot": "ACCESSORY",
+                "originalFile": "c70623f94c71475b6716d95b52b65d8eefda9af406b6dcaec9a49600500a870b.jpg",
+                "cropFile": "fb6257d4e44cbb688a8131ba57113744308240f122da540f27786d9faa14eee9.png",
+                "crop": {
+                    "left": 0.12,
+                    "top": 0.06,
+                    "right": 0.8788889,
+                    "bottom": 0.9390909
+                },
+                "hideBackground": true,
+                "colourKey": "coral",
+                "colourHex": "#EE7B62",
+                "colourConfirmed": false,
+                "tags": [
+                    "festive"
+                ],
+                "favourite": false,
+                "createdAt": 1767225618000,
+                "updatedAt": 1767225618000
+            }
+        ],
+        "outfits": [
+            {
+                "id": "demo-outfit-1",
+                "name": "Monday meeting",
+                "favourite": true,
+                "createdAt": 1767225600000,
+                "updatedAt": 1767225600000
+            },
+            {
+                "id": "demo-outfit-2",
+                "name": "Weekend walk",
+                "favourite": false,
+                "createdAt": 1767225600001,
+                "updatedAt": 1767225600001
+            },
+            {
+                "id": "demo-outfit-3",
+                "name": "Festival evening",
+                "favourite": false,
+                "createdAt": 1767225600002,
+                "updatedAt": 1767225600002
+            }
+        ],
+        "outfitItems": [
+            {
+                "outfitId": "demo-outfit-1",
+                "garmentId": "demo-shirt-1",
+                "slot": "TOP",
+                "position": 0
+            },
+            {
+                "outfitId": "demo-outfit-1",
+                "garmentId": "demo-trousers-1",
+                "slot": "BOTTOM",
+                "position": 1
+            },
+            {
+                "outfitId": "demo-outfit-1",
+                "garmentId": "demo-shoes-1",
+                "slot": "FOOTWEAR",
+                "position": 2
+            },
+            {
+                "outfitId": "demo-outfit-1",
+                "garmentId": "demo-layer-1",
+                "slot": "LAYER",
+                "position": 3
+            },
+            {
+                "outfitId": "demo-outfit-2",
+                "garmentId": "demo-shirt-3",
+                "slot": "TOP",
+                "position": 0
+            },
+            {
+                "outfitId": "demo-outfit-2",
+                "garmentId": "demo-trousers-4",
+                "slot": "BOTTOM",
+                "position": 1
+            },
+            {
+                "outfitId": "demo-outfit-2",
+                "garmentId": "demo-shoes-2",
+                "slot": "FOOTWEAR",
+                "position": 2
+            },
+            {
+                "outfitId": "demo-outfit-2",
+                "garmentId": "demo-accessory-1",
+                "slot": "ACCESSORY",
+                "position": 3
+            },
+            {
+                "outfitId": "demo-outfit-3",
+                "garmentId": "demo-ethnic-1",
+                "slot": "FULL_BODY",
+                "position": 0
+            },
+            {
+                "outfitId": "demo-outfit-3",
+                "garmentId": "demo-shoes-1",
+                "slot": "FOOTWEAR",
+                "position": 1
+            }
+        ],
+        "wearEvents": [],
+        "cleanStates": [
+            {
+                "garmentId": "demo-shirt-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shirt-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shirt-3",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shirt-4",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shirt-5",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-trousers-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-trousers-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-trousers-3",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-trousers-4",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-trousers-5",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shoes-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shoes-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-shoes-3",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-ethnic-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-ethnic-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-layer-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-layer-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-accessory-1",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            },
+            {
+                "garmentId": "demo-accessory-2",
+                "state": "CLEAN",
+                "changedAt": 1767225600000
+            }
+        ]
+    },
+    "images": [
+        {
+            "path": "images/crops/0e0d394b560410efac149a9087445ccd1da8ac29de25496b92abaa2ab197afb2.png",
+            "bytes": 10642,
+            "sha256": "0e0d394b560410efac149a9087445ccd1da8ac29de25496b92abaa2ab197afb2"
+        },
+        {
+            "path": "images/crops/11d03e2671b3d90b0edb414424c9561729da80dfcc34c14bcd35605345993c9c.png",
+            "bytes": 25173,
+            "sha256": "11d03e2671b3d90b0edb414424c9561729da80dfcc34c14bcd35605345993c9c"
+        },
+        {
+            "path": "images/crops/2041aecafe50577c7a691cef28599a23c048887923344e1d3fafba978d0a0ebb.png",
+            "bytes": 21510,
+            "sha256": "2041aecafe50577c7a691cef28599a23c048887923344e1d3fafba978d0a0ebb"
+        },
+        {
+            "path": "images/crops/44df994278ab43bf85fb93039194196f29172c2e75f8f5c8d3cfce58fafb4018.png",
+            "bytes": 25610,
+            "sha256": "44df994278ab43bf85fb93039194196f29172c2e75f8f5c8d3cfce58fafb4018"
+        },
+        {
+            "path": "images/crops/4581bca872369a56e3cbaf1c754c05eb538336439d58b8bafcd78f2477242a49.png",
+            "bytes": 52104,
+            "sha256": "4581bca872369a56e3cbaf1c754c05eb538336439d58b8bafcd78f2477242a49"
+        },
+        {
+            "path": "images/crops/5a297b5d1776b369c9ef6b24f93a925dd13c5919bafef0c91ce527601fc91cac.png",
+            "bytes": 28221,
+            "sha256": "5a297b5d1776b369c9ef6b24f93a925dd13c5919bafef0c91ce527601fc91cac"
+        },
+        {
+            "path": "images/crops/5c826afa92cf38ee6fd5970eb7dfd27222d3ecfae05f02ffd1ab2d7ba34306c2.png",
+            "bytes": 52327,
+            "sha256": "5c826afa92cf38ee6fd5970eb7dfd27222d3ecfae05f02ffd1ab2d7ba34306c2"
+        },
+        {
+            "path": "images/crops/688733cc9bfdf5c53dc18030b735059ae285548ae1ae63fa46147d159fa53b8a.png",
+            "bytes": 34665,
+            "sha256": "688733cc9bfdf5c53dc18030b735059ae285548ae1ae63fa46147d159fa53b8a"
+        },
+        {
+            "path": "images/crops/87cd3204f66a340b0a26212627c90788246c4d47f55e23f01bd525ccf4ec4488.png",
+            "bytes": 30934,
+            "sha256": "87cd3204f66a340b0a26212627c90788246c4d47f55e23f01bd525ccf4ec4488"
+        },
+        {
+            "path": "images/crops/99ee90630d8a3261dcc4e33d251cd01592525585c27847ca120c8b84e42b9e1c.png",
+            "bytes": 28511,
+            "sha256": "99ee90630d8a3261dcc4e33d251cd01592525585c27847ca120c8b84e42b9e1c"
+        },
+        {
+            "path": "images/crops/a1368e9a4daccd8455150d466bfc52ec6610d2086fc64ae12fdd366fe8233753.png",
+            "bytes": 24968,
+            "sha256": "a1368e9a4daccd8455150d466bfc52ec6610d2086fc64ae12fdd366fe8233753"
+        },
+        {
+            "path": "images/crops/a5c79ed1c9b660d5162431dd9fba425185a08a004c1feda124bf9c5ec8d77c85.png",
+            "bytes": 39218,
+            "sha256": "a5c79ed1c9b660d5162431dd9fba425185a08a004c1feda124bf9c5ec8d77c85"
+        },
+        {
+            "path": "images/crops/afda1439d5faf2b4960c8bcb0e1c9284fc264e188bef515b233dff1c31644d98.png",
+            "bytes": 54882,
+            "sha256": "afda1439d5faf2b4960c8bcb0e1c9284fc264e188bef515b233dff1c31644d98"
+        },
+        {
+            "path": "images/crops/c4c6a37e3bc900b432da0c5ca0a0940b8aeeb02fbee4628749e1ec8402ea3aaa.png",
+            "bytes": 54549,
+            "sha256": "c4c6a37e3bc900b432da0c5ca0a0940b8aeeb02fbee4628749e1ec8402ea3aaa"
+        },
+        {
+            "path": "images/crops/ce93a0e976324ebd71d1701eec360e8f500546b1b3abc9278effb2ef0f5e38ea.png",
+            "bytes": 54060,
+            "sha256": "ce93a0e976324ebd71d1701eec360e8f500546b1b3abc9278effb2ef0f5e38ea"
+        },
+        {
+            "path": "images/crops/d461aea9b536094b76e86bb69650a5ccec51e12046ad57d6829b7a056031b604.png",
+            "bytes": 34140,
+            "sha256": "d461aea9b536094b76e86bb69650a5ccec51e12046ad57d6829b7a056031b604"
+        },
+        {
+            "path": "images/crops/ddced8609f96f004796e8de27e0fbb89433bdd80116cc6530ed399a1d5ddd8c2.png",
+            "bytes": 50679,
+            "sha256": "ddced8609f96f004796e8de27e0fbb89433bdd80116cc6530ed399a1d5ddd8c2"
+        },
+        {
+            "path": "images/crops/eaabdeb6d273fd27d8bd9dfb11ea7843a763c95dcbc2df5a6a3d1b8e9df4e190.png",
+            "bytes": 20925,
+            "sha256": "eaabdeb6d273fd27d8bd9dfb11ea7843a763c95dcbc2df5a6a3d1b8e9df4e190"
+        },
+        {
+            "path": "images/crops/fb6257d4e44cbb688a8131ba57113744308240f122da540f27786d9faa14eee9.png",
+            "bytes": 28295,
+            "sha256": "fb6257d4e44cbb688a8131ba57113744308240f122da540f27786d9faa14eee9"
+        },
+        {
+            "path": "images/originals/14a6ec948a17affcb2d7925387d92f8d5352e588d67748470eae006c31f43b93.jpg",
+            "bytes": 41044,
+            "sha256": "14a6ec948a17affcb2d7925387d92f8d5352e588d67748470eae006c31f43b93"
+        },
+        {
+            "path": "images/originals/32b1ee35a2d19b883e72a2d22269d722ebffaea6ae11b1ed1a4a89fdef692694.jpg",
+            "bytes": 52534,
+            "sha256": "32b1ee35a2d19b883e72a2d22269d722ebffaea6ae11b1ed1a4a89fdef692694"
+        },
+        {
+            "path": "images/originals/56000ce1e35f78a8ba63dee6b69d793d6ce3c96d84cb1ea558ac034f0692da4f.jpg",
+            "bytes": 47316,
+            "sha256": "56000ce1e35f78a8ba63dee6b69d793d6ce3c96d84cb1ea558ac034f0692da4f"
+        },
+        {
+            "path": "images/originals/65f033b67514649270a18607275b4e46b87d86650c6849a90b0378ec061aeb0b.jpg",
+            "bytes": 33719,
+            "sha256": "65f033b67514649270a18607275b4e46b87d86650c6849a90b0378ec061aeb0b"
+        },
+        {
+            "path": "images/originals/7b45d49c1dde7afab08c54b5df561929ed8aece009227766651fe07a8831dde5.jpg",
+            "bytes": 31510,
+            "sha256": "7b45d49c1dde7afab08c54b5df561929ed8aece009227766651fe07a8831dde5"
+        },
+        {
+            "path": "images/originals/83eac37b50a6e2194fbff5e7d3c60a70f0c2432eb9804281c1717694e275d09f.jpg",
+            "bytes": 38670,
+            "sha256": "83eac37b50a6e2194fbff5e7d3c60a70f0c2432eb9804281c1717694e275d09f"
+        },
+        {
+            "path": "images/originals/996f7820ebcef14350bdce7bdc68a553845e6e29648aba9d73d403de2ca30e50.jpg",
+            "bytes": 39212,
+            "sha256": "996f7820ebcef14350bdce7bdc68a553845e6e29648aba9d73d403de2ca30e50"
+        },
+        {
+            "path": "images/originals/b7b72740278a64f6c0d2f0325617885f2252be868223bbc84298b8138b053fd8.jpg",
+            "bytes": 44677,
+            "sha256": "b7b72740278a64f6c0d2f0325617885f2252be868223bbc84298b8138b053fd8"
+        },
+        {
+            "path": "images/originals/bee4bd82eb670df68355f696bb947740937bcf6ab801665509f6c6eb108bbd26.jpg",
+            "bytes": 34155,
+            "sha256": "bee4bd82eb670df68355f696bb947740937bcf6ab801665509f6c6eb108bbd26"
+        },
+        {
+            "path": "images/originals/c275ebd63153039a9c6cfc375713c02de5ca2787203da5a3dd74806f906a02e3.jpg",
+            "bytes": 42174,
+            "sha256": "c275ebd63153039a9c6cfc375713c02de5ca2787203da5a3dd74806f906a02e3"
+        },
+        {
+            "path": "images/originals/c39d87517dea90079e2eedea5840cc7ddded7b70ffe1dca3b382bc03bb872468.jpg",
+            "bytes": 34525,
+            "sha256": "c39d87517dea90079e2eedea5840cc7ddded7b70ffe1dca3b382bc03bb872468"
+        },
+        {
+            "path": "images/originals/c70623f94c71475b6716d95b52b65d8eefda9af406b6dcaec9a49600500a870b.jpg",
+            "bytes": 35197,
+            "sha256": "c70623f94c71475b6716d95b52b65d8eefda9af406b6dcaec9a49600500a870b"
+        },
+        {
+            "path": "images/originals/c7bc198dd662b22dcb1ba4a929f393858e26b027bd7958a4ce2e37442912c975.jpg",
+            "bytes": 36190,
+            "sha256": "c7bc198dd662b22dcb1ba4a929f393858e26b027bd7958a4ce2e37442912c975"
+        },
+        {
+            "path": "images/originals/cbaf9f5e151f6f55079ab339dc2f2763b8c3703f8224ec392764f501e437582c.jpg",
+            "bytes": 52142,
+            "sha256": "cbaf9f5e151f6f55079ab339dc2f2763b8c3703f8224ec392764f501e437582c"
+        },
+        {
+            "path": "images/originals/d4c6b808909f792eeedfa70c90b7dffe5a9c5780f99d996488896f71fe09fa2b.jpg",
+            "bytes": 40556,
+            "sha256": "d4c6b808909f792eeedfa70c90b7dffe5a9c5780f99d996488896f71fe09fa2b"
+        },
+        {
+            "path": "images/originals/f03905ebde5a4c30f5109aaee93339068f7fb5965ddde0ec002b6cf500468f37.jpg",
+            "bytes": 34046,
+            "sha256": "f03905ebde5a4c30f5109aaee93339068f7fb5965ddde0ec002b6cf500468f37"
+        },
+        {
+            "path": "images/originals/f91cb2f12058a2dacb60b68a9d33d7925eb5223f2b3f7ea5b42e09de8a6d0726.jpg",
+            "bytes": 39310,
+            "sha256": "f91cb2f12058a2dacb60b68a9d33d7925eb5223f2b3f7ea5b42e09de8a6d0726"
+        },
+        {
+            "path": "images/originals/fe40c25dda48fc906e48e12e00ab15470106069f7b4a4db0168e1fee40d16017.jpg",
+            "bytes": 35618,
+            "sha256": "fe40c25dda48fc906e48e12e00ab15470106069f7b4a4db0168e1fee40d16017"
+        }
+    ],
+    "silhouette": {
+        "shoulders": 0.5,
+        "waist": 0.5,
+        "hips": 0.5,
+        "legs": 0.5,
+        "visible": true
+    }
+}
