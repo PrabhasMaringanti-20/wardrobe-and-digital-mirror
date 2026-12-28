@@ -60,11 +60,10 @@ class AppFlowTest {
 
     private fun loadDemo() {
         tap("Try the demo wardrobe")
-        await(hasText("Restore preview"))
+        await(hasText("Not added yet"))
         assertEquals(0, runBlocking { repository.current().garments.size })
-        rule.onNodeWithText("Add new items only").performScrollTo().performClick()
-        await(hasText("Restore finished", substring = true))
-        rule.onNodeWithContentDescription("Back").performClick()
+        rule.onNodeWithText("Add demo wardrobe").performScrollTo().performClick()
+        // Lands on the mirror by itself.
         await(hasText("75 combinations"))
     }
 

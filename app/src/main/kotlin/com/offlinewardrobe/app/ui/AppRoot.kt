@@ -172,7 +172,7 @@ fun AppRoot(app: AppContainer, vm: WardrobeViewModel, add: AddViewModel, backup:
                 }
                 composable("backup") {
                     val backupUi by backup.ui.collectAsStateWithLifecycle()
-                    BackupScreen(backup, backupUi, ui.wardrobe.garments.size, undoLabel, vm::undo, vm::say) { nav.popBackStack() }
+                    BackupScreen(backup, backupUi, ui.wardrobe.garments.size, undoLabel, vm::undo, vm::say, { nav.popBackStack("backup", true); nav.toTab(Tab.MIRROR.route) }) { nav.popBackStack() }
                 }
                 composable("outline") {
                     OutlineScreen(settings.silhouette, { change -> vm.updateSettings { it.copy(silhouette = change(it.silhouette)) } }) { nav.popBackStack() }

@@ -312,10 +312,20 @@ class ScreensTest {
         shadowOf(rule.activity.application).checkActivities(true)
         val said = mutableListOf<String>()
         val backup = BackupViewModel(app, rule.activity.contentResolver)
-        show { BackupScreen(backup, BackupUi.Idle, 19, null, {}, { said += it }, {}) }
+        show { BackupScreen(backup, BackupUi.Idle, 19, null, {}, { said += it }, {}, {}) }
         rule.onNodeWithText("Save backup file").performScrollTo().performClick()
         rule.onNodeWithText("Choose a backup file").performScrollTo().performClick()
         assertEquals(2, said.size)
         assertTrue(said.all { "no file picker" in it && "have not changed" in it })
+    }
+
+    /** An owner pressed "Try the demo" and still saw 0, because the preview did not say what to do next. */
+    @Test fun theDemoPreviewSaysNothingIsAddedYet() {
+        val pending = runBlocking { app.repository.prepare(); app.repository.previewRestore(app.openDemo()) }
+        show { RestorePreviewBody(pending.preview, {}, {}, demo = true) }
+        awaitText("Not added yet")
+        rule.onNodeWithText("Add demo wardrobe").assertIsDisplayed()
+        assertEquals(0, rule.onAllNodesWithText("Restore preview").fetchSemanticsNodes().size)
+        pending.staged.discard()
     }
 }

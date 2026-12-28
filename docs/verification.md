@@ -8,8 +8,8 @@ software-emulated CPU, emulated camera) in airplane mode.
 | Suite | Result |
 |---|---|
 | `:core:test` | 52 of 52 passed |
-| `:app:testDebugUnitTest` (Robolectric, Android 16) | 30 of 30 passed |
-| Device tests on the emulator | 8 of 8 passed |
+| `:app:testDebugUnitTest` (Robolectric, Android 16) | 31 of 31 passed |
+| Device tests on the emulator | 8 of 8 passed on version 0.1.0. Not rerun for 0.1.1 |
 | `:app:lintDebug` | 0 errors, 4 warnings |
 
 The device tests were started with `adb shell am instrument`, one class at a time. The Gradle task in the README runs the
@@ -41,6 +41,8 @@ its first version never pressed the shutter.
 
 - **Fixed:** "Choose photo" closed the app on a phone without a file picker. It now shows a message. Regression test added.
 - **Fixed:** the lock and colour label of an accessory were cut off by the mirror's curved edge.
+- **Fixed in 0.1.1, reported by the owner on their phone:** the mirror still showed 0 after "Try the demo wardrobe". The next
+  page did not say that nothing was added yet. It now has one "Add demo wardrobe" button and then opens the mirror.
 - **Slow on the emulator:** the app took about 21 seconds to open, and Android once reported it as not responding while a
   dialog opened. The trace showed the main thread idle. Speed on a real phone is unmeasured.
 - **Test tool limit:** Robolectric never settles when any Compose text field is inside a dialog. Real Android 11 does, so the

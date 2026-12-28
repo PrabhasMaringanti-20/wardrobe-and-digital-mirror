@@ -32,8 +32,8 @@ Install it on a phone with USB debugging on (Android 8 or newer):
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Then open **Wardrobe Mirror** and tap **Try the demo wardrobe**. You see what it will add before anything changes.
-The mirror should say **75 combinations**. Send one shirt to the laundry in **Closet** and it says **60**.
+Then open **Wardrobe Mirror** and tap **Try the demo wardrobe**, then **Add demo wardrobe**.
+The mirror opens and should say **75 combinations**. Send one shirt to the laundry in **Closet** and it says **60**.
 
 ## Test
 
