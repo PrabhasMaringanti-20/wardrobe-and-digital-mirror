@@ -15,6 +15,7 @@ import com.offlinewardrobe.core.Seed
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.UUID
 
 class PhotoException(message: String, cause: Throwable? = null) : IOException(message, cause)
@@ -39,11 +40,13 @@ class Photos(cacheDir: File, private val finder: ClothesFinder? = null) {
     }
 
     /** Copies the owner's chosen picture. The app only ever reads from [uri]. */
-    fun stage(resolver: ContentResolver, uri: Uri): StagedPhoto {
+    fun stage(resolver: ContentResolver, uri: Uri): StagedPhoto =
+        stage { resolver.openInputStream(uri) ?: throw PhotoException("That photo could not be opened.") }
+
+    fun stage(open: () -> InputStream): StagedPhoto {
         val target = newStagingFile()
         try {
-            val input = resolver.openInputStream(uri) ?: throw PhotoException("That photo could not be opened.")
-            input.use { i -> target.outputStream().use { ImageStore.copyHashed(i, it, ImageStore.MAX_IMAGE_BYTES) } }
+            open().use { i -> target.outputStream().use { ImageStore.copyHashed(i, it, ImageStore.MAX_IMAGE_BYTES) } }
             return check(target)
         } catch (e: SecurityException) {
             target.delete()

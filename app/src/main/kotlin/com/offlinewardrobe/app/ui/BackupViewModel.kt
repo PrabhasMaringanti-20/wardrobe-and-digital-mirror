@@ -22,9 +22,7 @@ import java.io.InputStream
 sealed interface BackupUi {
     data object Idle : BackupUi
     data class Working(val text: String) : BackupUi
-    data class Preview(val pending: WardrobeRepository.PendingRestore, val demo: Boolean = false) : BackupUi
-    /** The demo is in. The screen closes and shows the mirror. */
-    data object DemoAdded : BackupUi
+    data class Preview(val pending: WardrobeRepository.PendingRestore) : BackupUi
     data class Done(val text: String) : BackupUi
     data class Failed(val text: String) : BackupUi
 }
@@ -50,17 +48,14 @@ class BackupViewModel(private val app: AppContainer, private val resolver: Conte
 
     fun preview(uri: Uri) = work("Checking backup…", UNCHANGED) { BackupUi.Preview(app.repository.previewRestore(open(uri))) }
 
-    fun previewDemo() = work("Opening demo…", UNCHANGED) { BackupUi.Preview(app.repository.previewRestore(app.openDemo()), demo = true) }
-
     fun restore(policy: RestorePolicy) {
-        val shown = _ui.value as? BackupUi.Preview ?: return
-        val pending = shown.pending
-        work(if (shown.demo) "Adding demo…" else "Restoring…", UNCHANGED) {
+        val pending = (_ui.value as? BackupUi.Preview)?.pending ?: return
+        work("Restoring…", UNCHANGED) {
             app.repository.restore(pending, policy)
             if (policy == RestorePolicy.USE_BACKUP) {
                 pending.staged.manifest.silhouette?.let { s -> app.preferences.update { it.copy(silhouette = s) } }
             }
-            if (shown.demo) BackupUi.DemoAdded else BackupUi.Done("Restore finished. Use undo at the top if you change your mind.")
+            BackupUi.Done("Restore finished. Use undo at the top if you change your mind.")
         }
     }
 

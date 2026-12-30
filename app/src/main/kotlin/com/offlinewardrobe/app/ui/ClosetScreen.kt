@@ -61,7 +61,7 @@ fun SearchField(query: String, label: String, onChange: (String) -> Unit) {
 @Composable
 fun ClosetScreen(
     vm: WardrobeViewModel, wardrobe: WardrobeSnapshot, undoLabel: String?,
-    onOpen: (Garment) -> Unit, onCamera: () -> Unit, onGallery: () -> Unit, onDemo: () -> Unit,
+    onOpen: (Garment) -> Unit, onCamera: () -> Unit, onGallery: () -> Unit, onSamples: () -> Unit, onSamplePhoto: () -> Unit,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf<String?>(null) }
@@ -80,8 +80,9 @@ fun ClosetScreen(
         ) {
             if (wardrobe.garments.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
-                    EmptyState("No clothes yet", "Take a photo or choose one below. One photo can hold several items: you mark each one yourself.") {
-                        TextButton(onDemo) { Text("Try the demo wardrobe") }
+                    EmptyState("No clothes yet", "Take a photo or choose one below. One photo can hold several items. No clothes to hand? Use the samples.") {
+                        FilledTonalButton(onSamples) { Text("Add sample clothes") }
+                        TextButton(onSamplePhoto) { Text("Try a sample photo") }
                     }
                 }
             } else {

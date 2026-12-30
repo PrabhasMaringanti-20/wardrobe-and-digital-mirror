@@ -16,8 +16,8 @@ android {
         applicationId = "com.offlinewardrobe.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.2.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The photo tools' native library is large, so ship phone processors only. PC emulators need x86_64.
         // Elsewhere the app still runs, and items are marked by hand.

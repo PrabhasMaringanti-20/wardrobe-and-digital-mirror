@@ -130,6 +130,23 @@ class WardrobeViewModel(private val app: AppContainer) : ViewModel() {
         }
     }
 
+    fun addSamples() {
+        viewModelScope.launch {
+            try {
+                // The mirror shows the new count, and undo is at the top. A message here would cover the buttons to try next.
+                if (!repository.addSamples(app.openDemo())) say("The sample clothes are already in your closet")
+            } catch (e: IOException) {
+                say("Could not add the sample clothes. Nothing was changed.")
+            } catch (e: SQLException) {
+                say("Could not add the sample clothes. Nothing was changed.")
+            }
+        }
+    }
+
+    fun hasSamples(w: WardrobeSnapshot) = w.garments.any { Edits.isSample(it, app.samplePhotoName) }
+
+    fun removeSamples() = edit("Removed sample clothes") { Edits.removeSamples(it, app.samplePhotoName) }
+
     fun undo() {
         viewModelScope.launch { repository.undo()?.let { say("Undone: $it") } }
     }

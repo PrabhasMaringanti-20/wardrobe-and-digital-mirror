@@ -232,14 +232,24 @@ class WardrobeRepository(
     }
 
     suspend fun restore(pending: PendingRestore, policy: RestorePolicy) = withContext(io) {
-        lock.withLock {
-            for (ref in pending.valid.imageRefs) {
-                val stored = pending.staged.file(ref).inputStream().use { images.put(ref.kind, ref.name.substringAfterLast('.'), it) }
-                check(stored == ref.name) { "Photo changed while restoring" }
-            }
-            editLocked("Restored a backup") { RestorePlanner.merge(it, pending.valid, policy) }
-        }
+        lock.withLock { restoreLocked(pending, policy, "Restored a backup") }
         pending.staged.discard()
+    }
+
+    /** Puts in the sample clothes that are not here yet. Returns false if they all are. Never changes the owner's items. */
+    suspend fun addSamples(input: InputStream): Boolean = withContext(io) {
+        lock.withLock {
+            val pending = previewRestore(input)
+            try { restoreLocked(pending, RestorePolicy.KEEP_MINE, "Added sample clothes") } finally { pending.staged.discard() }
+        }
+    }
+
+    private suspend fun restoreLocked(pending: PendingRestore, policy: RestorePolicy, label: String): Boolean {
+        for (ref in pending.valid.imageRefs) {
+            val stored = pending.staged.file(ref).inputStream().use { images.put(ref.kind, ref.name.substringAfterLast('.'), it) }
+            check(stored == ref.name) { "Photo changed while restoring" }
+        }
+        return editLocked(label) { RestorePlanner.merge(it, pending.valid, policy) }
     }
 
     companion object {

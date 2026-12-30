@@ -23,6 +23,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.offlinewardrobe.app.data.MotionChoice
 import com.offlinewardrobe.app.data.Settings
+import com.offlinewardrobe.core.Categories
+import com.offlinewardrobe.core.Edits
 import com.offlinewardrobe.core.MirrorState
 import com.offlinewardrobe.core.WardrobeSnapshot
 import kotlinx.coroutines.runBlocking
@@ -59,11 +61,7 @@ class AppFlowTest {
     private fun tab(name: String) = tap(name)
 
     private fun loadDemo() {
-        tap("Try the demo wardrobe")
-        await(hasText("Not added yet"))
-        assertEquals(0, runBlocking { repository.current().garments.size })
-        rule.onNodeWithText("Add demo wardrobe").performScrollTo().performClick()
-        // Lands on the mirror by itself.
+        tap("Add sample clothes")
         await(hasText("75 combinations"))
     }
 
@@ -81,6 +79,22 @@ class AppFlowTest {
         await(hasText("4 tops × 5 trousers × 3 footwear · 1 in laundry"))
         rule.onNodeWithContentDescription("Undo: Maroon polo moved to laundry").performClick()
         await(hasText("75 combinations"))
+    }
+
+    /** An owner had an item or two, saw 0, and could not tell why or what to do. */
+    @Test fun zeroCombinationsSaysWhatIsMissingAndSamplesComeAndGoInOneTap() {
+        loadDemo()
+        val shirt = runBlocking { repository.current().garments.first { it.categoryId == Categories.SHIRTS } }.copy(id = "mine", name = "My shirt")
+        runBlocking { repository.edit("one shirt") { Edits.putGarments(WardrobeSnapshot(it.categories), listOf(shirt), 1) } }
+        await(hasText("0 combinations"))
+        await(hasText("Still missing: trousers, footwear.", substring = true))
+        tap("Add sample clothes")
+        await(hasText("90 combinations")) // Six tops now: the owner's shirt stays.
+        tab("More")
+        tap("Remove sample clothes")
+        rule.waitUntil(WAIT) { runBlocking { repository.current().garments.map { it.id } } == listOf("mine") }
+        tab("Mirror")
+        await(hasText("0 combinations"))
     }
 
     @Test fun swipingSnapsToTheNextPieceAndALockHoldsIt() {

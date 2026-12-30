@@ -25,6 +25,14 @@ object Edits {
         cleanStates = s.cleanStates.filter { it.garmentId != id },
     ).withoutEmptyOutfits()
 
+    /** The clothes that come with the app, so the owner can try it and clear them out later. */
+    fun isSample(g: Garment, samplePhoto: String): Boolean = g.id.startsWith(SAMPLE_PREFIX) || g.originalFile == samplePhoto
+
+    fun removeSamples(s: WardrobeSnapshot, samplePhoto: String): WardrobeSnapshot =
+        s.garments.filter { isSample(it, samplePhoto) }.fold(s) { left, g -> deleteGarment(left, g.id) }
+
+    private const val SAMPLE_PREFIX = "demo-"
+
     fun setLaundry(s: WardrobeSnapshot, ids: Set<String>, state: LaundryState, now: Long): WardrobeSnapshot {
         val existing = s.garments.mapTo(HashSet()) { it.id }
         val changed = ids.filter { it in existing }.map { CleanState(it, state, now) }

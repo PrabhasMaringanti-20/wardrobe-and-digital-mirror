@@ -18,6 +18,7 @@ import com.offlinewardrobe.core.VisionModels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 open class WardrobeApp : Application() {
@@ -42,6 +43,11 @@ class AppContainer(private val context: Context, models: () -> VisionModels = { 
     val photoPreview = LocalPreviewService(repository.images, preferences, ledger)
 
     fun openDemo() = context.assets.open("demo-wardrobe.zip")
+
+    fun openSamplePhoto() = context.assets.open("sample-photo.jpg")
+
+    /** The stored name of the sample photo, which marks the items that were cut from it. */
+    val samplePhotoName: String by lazy { openSamplePhoto().use { ImageStore.copyHashed(it, ByteArrayOutputStream(), ImageStore.MAX_IMAGE_BYTES) } + ".jpg" }
 
     fun close() = database.close()
 }

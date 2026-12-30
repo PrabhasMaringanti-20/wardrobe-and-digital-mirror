@@ -45,6 +45,7 @@ import com.offlinewardrobe.app.ui.StylistScreen
 import com.offlinewardrobe.app.ui.StylistViewModel
 import com.offlinewardrobe.app.ui.WardrobeTheme
 import com.offlinewardrobe.app.ui.WardrobeViewModel
+import com.offlinewardrobe.core.Categories
 import com.offlinewardrobe.core.CropRect
 import com.offlinewardrobe.core.Edits
 import com.offlinewardrobe.core.LaundryState
@@ -167,7 +168,7 @@ class ScreensTest {
     @Test fun closetWithLaundry() {
         demo()
         runBlocking { app.repository.edit("x") { Edits.setLaundry(it, setOf("demo-shirt-2"), LaundryState.DIRTY, 1) } }
-        show { val ui by vm.mirrorUi.collectAsState(); ui?.let { ClosetScreen(vm, it.wardrobe, null, {}, {}, {}, {}) } }
+        show { val ui by vm.mirrorUi.collectAsState(); ui?.let { ClosetScreen(vm, it.wardrobe, null, {}, {}, {}, {}, {}) } }
         awaitText("1 in laundry")
         shoot("closet")
     }
@@ -245,13 +246,26 @@ class ScreensTest {
         shoot("restore-preview")
     }
 
+    @Test fun anEmptyMirrorOffersSamplesAndZeroIsExplained() {
+        runBlocking { app.repository.prepare() }
+        mirror()
+        awaitText("Your mirror is empty")
+        shoot("mirror-empty")
+        runBlocking {
+            app.repository.addSamples(app.openDemo())
+            app.repository.edit("few") { s -> s.garments.filter { it.id !in setOf("demo-shirt-1", "demo-shirt-2") }.fold(s) { left, g -> Edits.deleteGarment(left, g.id) } }
+        }
+        awaitText("Why 0 combinations?")
+        shoot("mirror-zero")
+    }
+
     @Test fun moreAndOutline() {
         demo()
         val stylist = StylistViewModel(app)
         show {
             val s by stylist.ui.collectAsState()
             val settings by vm.settings.collectAsState()
-            MoreScreen(vm, stylist, s, settings, 2_000_000, null, {}, {}, {})
+            MoreScreen(vm, stylist, s, settings, 2_000_000, null, {}, {}, true, {}, {}, {})
         }
         awaitText("Camera: not allowed")
         awaitText("Internet: never requested")
@@ -407,20 +421,24 @@ class ScreensTest {
         shadowOf(rule.activity.application).checkActivities(true)
         val said = mutableListOf<String>()
         val backup = BackupViewModel(app, rule.activity.contentResolver)
-        show { BackupScreen(backup, BackupUi.Idle, 19, null, {}, { said += it }, {}, {}) }
+        show { BackupScreen(backup, BackupUi.Idle, 19, null, {}, { said += it }, {}) }
         rule.onNodeWithText("Save backup file").performScrollTo().performClick()
         rule.onNodeWithText("Choose a backup file").performScrollTo().performClick()
         assertEquals(2, said.size)
         assertTrue(said.all { "no file picker" in it && "have not changed" in it })
     }
 
-    /** An owner pressed "Try the demo" and still saw 0, because the preview did not say what to do next. */
-    @Test fun theDemoPreviewSaysNothingIsAddedYet() {
-        val pending = runBlocking { app.repository.prepare(); app.repository.previewRestore(app.openDemo()) }
-        show { RestorePreviewBody(pending.preview, {}, {}, demo = true) }
-        awaitText("Not added yet")
-        rule.onNodeWithText("Add demo wardrobe").assertIsDisplayed()
-        assertEquals(0, rule.onAllNodesWithText("Restore preview").fetchSemanticsNodes().size)
-        pending.staged.discard()
+    /** The sample photo must go through the owner's own steps, and its items must leave with the other samples. */
+    @Test fun theSamplePhotoCanBeSavedAndRemoved() {
+        val add = AddViewModel(app.repository, app.finder, rule.activity.contentResolver, SavedStateHandle())
+        val vm = WardrobeViewModel(app)
+        rule.runOnUiThread { add.fromSample(app::openSamplePhoto) }
+        awaitState { add.ui.value.session != null && !add.ui.value.finding && !add.ui.value.busy }
+        var saved = 0
+        rule.runOnUiThread { add.setCategory(Categories.SHIRTS); add.ui.value.session!!.drafts.indices.forEach { add.select(it); add.setCategory(Categories.SHIRTS) }; add.save { saved = it } }
+        awaitState { saved > 0 }
+        assertTrue(vm.hasSamples(runBlocking { app.repository.current() }))
+        rule.runOnUiThread { vm.removeSamples() }
+        awaitState { runBlocking { app.repository.current().garments.isEmpty() } }
     }
 }

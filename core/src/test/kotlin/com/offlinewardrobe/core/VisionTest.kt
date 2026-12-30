@@ -144,6 +144,15 @@ class VisionTest {
         assertTrue("fabric", alpha[60 * 200 + 100] > 0.8f)
     }
 
+    /** The photo behind "Try a sample photo". If this fails, the first thing a new owner tries would go wrong. */
+    @Test fun `the shipped networks name every item in the sample photo`() = real().use { models ->
+        val image = ImageIO.read(File("../app/src/main/assets/sample-photo.jpg"))
+        val photo = Picture(image.getRGB(0, 0, image.width, image.height, null, 0, image.width), image.width, image.height)
+        val found = ItemFinder(models).find(photo)
+        assertEquals(listOf(Categories.SHIRTS, Categories.TROUSERS, Categories.FOOTWEAR), found.sortedBy { it.crop.left }.map { it.guess?.categoryId })
+    }
+
+
     /**
      * Scores the shipped networks on labelled photos. Off unless WARDROBE_EVAL points at a folder made by tools/vision.
      * Prints numbers for docs/verification.md.

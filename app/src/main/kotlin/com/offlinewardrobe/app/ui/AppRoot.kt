@@ -103,7 +103,8 @@ fun AppRoot(app: AppContainer, vm: WardrobeViewModel, add: AddViewModel, backup:
     }
     val pick = { gallery.launchOr(PickVisualMediaRequest(PickVisualMedia.ImageOnly), vm::say) }
     val camera = { nav.navigate("camera") { launchSingleTop = true } }
-    val demo = { nav.navigate("backup"); backup.previewDemo() }
+    val samples = { vm.addSamples(); nav.toTab(Tab.MIRROR.route) }
+    val samplePhoto = { add.fromSample(app::openSamplePhoto); nav.navigate("crop") }
     val edit: (Outfit) -> Unit = { vm.openOutfit(it); nav.toTab(Tab.MIRROR.route) }
 
     CompositionLocalProvider(LocalReducedMotion provides reduced, LocalCrops provides crops) {
@@ -133,16 +134,17 @@ fun AppRoot(app: AppContainer, vm: WardrobeViewModel, add: AddViewModel, backup:
                 exitTransition = { if (reduced) ExitTransition.None else fadeOut(tween(120)) },
             ) {
                 composable(Tab.MIRROR.route) {
-                    MirrorScreen(vm, ui, settings.silhouette, undoLabel, { nav.navigate("ideas") }, { nav.toTab(Tab.CLOSET.route) }, demo)
+                    MirrorScreen(vm, ui, settings.silhouette, undoLabel, { nav.navigate("ideas") }, { nav.toTab(Tab.CLOSET.route) }, samples)
                 }
                 composable(Tab.CLOSET.route) {
-                    ClosetScreen(vm, ui.wardrobe, undoLabel, { nav.navigate("garment/${it.id}") }, camera, pick, demo)
+                    ClosetScreen(vm, ui.wardrobe, undoLabel, { nav.navigate("garment/${it.id}") }, camera, pick, samples, samplePhoto)
                 }
                 composable(Tab.OUTFITS.route) { OutfitsScreen(vm, ui.wardrobe, today, undoLabel, edit) { nav.toTab(Tab.MIRROR.route) } }
                 composable(Tab.PLAN.route) { PlannerScreen(vm, ui.wardrobe, today, undoLabel, edit) }
                 composable(Tab.MORE.route) {
+                    val hasSamples by produceState(false, ui.wardrobe.garments) { value = withContext(Dispatchers.IO) { vm.hasSamples(ui.wardrobe) } }
                     val bytes by produceState<Long?>(null, ui.wardrobe.garments) { value = withContext(Dispatchers.IO) { app.repository.images.totalBytes() } }
-                    MoreScreen(vm, stylist, stylistUi, settings, bytes, undoLabel, { nav.navigate("backup") }, { nav.navigate("outline") }) {
+                    MoreScreen(vm, stylist, stylistUi, settings, bytes, undoLabel, { nav.navigate("backup") }, { nav.navigate("outline") }, hasSamples, samples, samplePhoto) {
                         scope.launch {
                             val report = app.repository.sweep()
                             vm.say(if (report.quarantined == 0) "No unused photos to clean up" else "Set aside ${report.quarantined} unused photos for 7 days")
@@ -172,7 +174,7 @@ fun AppRoot(app: AppContainer, vm: WardrobeViewModel, add: AddViewModel, backup:
                 }
                 composable("backup") {
                     val backupUi by backup.ui.collectAsStateWithLifecycle()
-                    BackupScreen(backup, backupUi, ui.wardrobe.garments.size, undoLabel, vm::undo, vm::say, { nav.popBackStack("backup", true); nav.toTab(Tab.MIRROR.route) }) { nav.popBackStack() }
+                    BackupScreen(backup, backupUi, ui.wardrobe.garments.size, undoLabel, vm::undo, vm::say) { nav.popBackStack() }
                 }
                 composable("outline") {
                     OutlineScreen(settings.silhouette, { change -> vm.updateSettings { it.copy(silhouette = change(it.silhouette)) } }) { nav.popBackStack() }

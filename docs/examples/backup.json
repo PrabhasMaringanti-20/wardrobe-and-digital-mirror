@@ -40,6 +40,12 @@
                 "name": "Accessories",
                 "defaultSlot": "ACCESSORY",
                 "sortOrder": 5
+            },
+            {
+                "id": "dresses",
+                "name": "Dresses",
+                "defaultSlot": "FULL_BODY",
+                "sortOrder": 6
             }
         ],
         "garments": [

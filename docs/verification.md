@@ -1,17 +1,18 @@
 # What was checked
 
-Checked on 30 December 2026 for version 0.2.0. **We did not use a physical phone.** Device checks ran on an Android 11
+Checked on 30 December 2026 for version 0.2.1. **We did not use a physical phone.** Device checks ran on an Android 11
 emulator (720 × 1520, software-emulated CPU, emulated camera) in airplane mode.
 
 ## Results
 
 | Suite | Result |
 |---|---|
-| `:core:test`, with the scoring test switched on | 70 of 70 passed |
-| `:app:testDebugUnitTest` (Robolectric, Android 16) | 39 of 39 passed |
-| Regular device tests on the emulator | 8 of 8 passed |
+| `:core:test` | 70 of 70 passed. The scoring test was last run on 0.2.0; the code it measures has not changed |
+| `:app:testDebugUnitTest` (Robolectric, Android 16) | 41 of 41 passed |
+| `AppFlowTest` on the emulator, including adding and removing samples | 6 of 6 passed |
+| Camera, outfit and backup tests on the emulator | 3 of 3 passed on 0.2.0. Not repeated on 0.2.1 |
 | Photo networks on the emulator: outline trousers and remove the background | Passed, 1 of 1. Run just before the last change to how guide points are picked |
-| One group photo from file to closet on the emulator | Still running when this was saved |
+| One group photo from file to closet on the emulator | Passed on 0.2.0 in 28 minutes. Found both items: jeans as trousers, and a button-up shirt as a layer |
 | `:app:lintDebug` | 0 errors, 4 warnings |
 
 The device tests were started with `adb shell am instrument`. The Gradle task in the README runs the same tests; its task
@@ -93,6 +94,10 @@ and training were run with the earlier versions of them.
 - **Fixed in 0.2.0:** boxes drawn by hand around shoes kept a patch of background, found by looking at the cutouts.
 - **Fixed in 0.2.0:** a damaged database lost every item, one missing photo blocked the whole backup, and Telugu or Hindi
   words were split at their vowel signs in search.
+- **Fixed in 0.2.1, reported by the owner:** the mirror showed 0 with nothing to try. Samples now take one tap, the mirror says
+  which kind of item is missing, and a drawn sample photo shows the automatic tools. The drawing was adjusted until the
+  networks named every item, so it is a demonstration and not evidence of accuracy.
+- **Fixed in 0.2.1:** a message after adding samples covered the Ideas button. Found by a test.
 - **Slow on the emulator:** the app took about 21 seconds to open, and Android once reported it as not responding while a
   dialog opened. The trace showed the main thread idle. Speed on a real phone is unmeasured.
 - **Test tool limit:** Robolectric never settles when any Compose text field is inside a dialog. Real Android 11 does, so the

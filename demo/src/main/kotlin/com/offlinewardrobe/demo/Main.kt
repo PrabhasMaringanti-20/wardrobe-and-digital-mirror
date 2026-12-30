@@ -87,6 +87,7 @@ fun main(args: Array<String>) {
         val manifest = out.outputStream().use {
             BackupArchive.write(it, snapshot, Silhouette(), store, EPOCH, "demo")
         }
+        File(out.absoluteFile.parentFile, "sample-photo.jpg").writeBytes(jpeg(SamplePhoto.draw()))
         examples.mkdirs()
         File(examples, "backup.json").writeText(BackupArchive.json.encodeToString(com.offlinewardrobe.core.BackupManifest.serializer(), manifest) + "\n")
         writeExamples(snapshot, examples)

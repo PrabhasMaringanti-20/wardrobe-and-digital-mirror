@@ -34,6 +34,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
 /** The crop editor's work so far. Small enough to survive the app being closed by the system. */
 @Serializable
@@ -84,6 +85,9 @@ class AddViewModel(
     fun newCaptureFile(): File = repository.photos.newStagingFile()
 
     fun fromGallery(uri: Uri) = begin { repository.photos.stage(resolver, uri) }
+
+    /** The made-up photo that comes with the app. It goes through the same steps as the owner's own. */
+    fun fromSample(open: () -> InputStream) = begin { repository.photos.stage(open) }
 
     fun fromCapture(file: File) = begin { repository.photos.check(file) }
 

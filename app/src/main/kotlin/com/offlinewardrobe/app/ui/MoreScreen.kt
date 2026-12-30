@@ -24,7 +24,6 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,7 +49,7 @@ import java.time.LocalDate
 import java.util.Date
 
 @Composable
-fun MoreScreen(vm: WardrobeViewModel, stylist: StylistViewModel, stylistUi: StylistUi, settings: Settings, imageBytes: Long?, undoLabel: String?, onBackup: () -> Unit, onOutline: () -> Unit, onSweep: () -> Unit) {
+fun MoreScreen(vm: WardrobeViewModel, stylist: StylistViewModel, stylistUi: StylistUi, settings: Settings, imageBytes: Long?, undoLabel: String?, onBackup: () -> Unit, onOutline: () -> Unit, hasSamples: Boolean, onSamples: () -> Unit, onSamplePhoto: () -> Unit, onSweep: () -> Unit) {
     val context = LocalContext.current
     var camera by remember { mutableStateOf(hasCamera(context)) }
     LifecycleResumeEffect(Unit) { camera = hasCamera(context); onPauseOrDispose {} }
@@ -63,6 +62,12 @@ fun MoreScreen(vm: WardrobeViewModel, stylist: StylistViewModel, stylistUi: Styl
                 Text("Photos use ${imageBytes?.let { Formatter.formatShortFileSize(context, it) } ?: "…"} on this phone.", style = MaterialTheme.typography.bodyMedium)
                 OutlinedButton(onSweep) { Text("Clean up unused photos") }
                 Text("Unused photos wait 7 days in a holding folder before they are deleted.", style = MaterialTheme.typography.bodySmall)
+            }
+            Section("Sample clothes") {
+                Text("19 drawn items that make 75 combinations, and a drawn photo to try the automatic photo tools on. No real photos.")
+                OutlinedButton(onSamples) { Text("Add sample clothes") }
+                OutlinedButton(onSamplePhoto) { Text("Try a sample photo") }
+                if (hasSamples) TextButton(vm::removeSamples) { Text("Remove sample clothes") }
             }
             Section("Movement") {
                 ChipChoice(MotionChoice.entries, { it == settings.motion }, { it.label }) { choice -> vm.updateSettings { it.copy(motion = choice) } }
@@ -122,18 +127,17 @@ fun OutlineScreen(silhouette: Silhouette, onChange: ((Silhouette) -> Silhouette)
 }
 
 @Composable
-fun BackupScreen(vm: BackupViewModel, ui: BackupUi, itemCount: Int, undoLabel: String?, onUndo: () -> Unit, onMessage: (String) -> Unit, onDemoAdded: () -> Unit, onBack: () -> Unit) {
-    LaunchedEffect(ui) { if (ui is BackupUi.DemoAdded) { vm.close(); onDemoAdded() } }
+fun BackupScreen(vm: BackupViewModel, ui: BackupUi, itemCount: Int, undoLabel: String?, onUndo: () -> Unit, onMessage: (String) -> Unit, onBack: () -> Unit) {
     val create = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri: Uri? -> uri?.let(vm::export) }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? -> uri?.let(vm::preview) }
     Column(Modifier.fillMaxSize()) {
-        ScreenBar(if (ui is BackupUi.Preview && ui.demo) "Demo wardrobe" else "Backup and restore", { vm.close(); onBack() }) { UndoButton(undoLabel, onUndo) }
+        ScreenBar("Backup and restore", { vm.close(); onBack() }) { UndoButton(undoLabel, onUndo) }
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             when (ui) {
                 is BackupUi.Working -> Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     CircularProgressIndicator(); Text(ui.text)
                 }
-                is BackupUi.Preview -> RestorePreviewBody(ui.pending.preview, onRestore = vm::restore, onCancel = { vm.close(); if (ui.demo) onBack() }, demo = ui.demo)
+                is BackupUi.Preview -> RestorePreviewBody(ui.pending.preview, onRestore = vm::restore, onCancel = vm::close)
                 else -> {
                     if (ui is BackupUi.Done) Notice(ui.text)
                     if (ui is BackupUi.Failed) Notice(ui.text, warning = true)
@@ -146,10 +150,6 @@ fun BackupScreen(vm: BackupViewModel, ui: BackupUi, itemCount: Int, undoLabel: S
                         Text("You see what a file contains before anything changes. Restoring never deletes items on this phone.")
                         OutlinedButton({ open.launchOr(arrayOf("application/zip", "application/octet-stream", "application/x-zip-compressed"), onMessage) }, Modifier.fillMaxWidth()) { Text("Choose a backup file") }
                     }
-                    Section("Demo wardrobe") {
-                        Text("Drawn sample clothes: 5 shirts, 5 trousers, 3 footwear and some extras. No real photos.")
-                        OutlinedButton(vm::previewDemo, Modifier.fillMaxWidth()) { Text("Preview the demo") }
-                    }
                 }
             }
         }
@@ -157,10 +157,9 @@ fun BackupScreen(vm: BackupViewModel, ui: BackupUi, itemCount: Int, undoLabel: S
 }
 
 @Composable
-fun RestorePreviewBody(preview: RestorePreview, onRestore: (RestorePolicy) -> Unit, onCancel: () -> Unit, demo: Boolean = false) {
-    Section(if (demo) "Not added yet" else "Restore preview") {
-        if (demo) Text("These are drawn sample clothes. Tap the button to add them. You can undo it until you close the app.")
-        else Text("Made ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(preview.createdAt))}. Nothing has changed yet.")
+fun RestorePreviewBody(preview: RestorePreview, onRestore: (RestorePolicy) -> Unit, onCancel: () -> Unit) {
+    Section("Restore preview") {
+        Text("Made ${DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(preview.createdAt))}. Nothing has changed yet.")
         fun counts(lines: List<com.offlinewardrobe.core.RestoreLine>) =
             "${preview.count(lines, RestoreStatus.NEW)} new, ${preview.count(lines, RestoreStatus.CHANGED)} different, ${preview.count(lines, RestoreStatus.SAME)} already here"
         Text("Items: ${counts(preview.garments)}")
@@ -169,7 +168,7 @@ fun RestorePreviewBody(preview: RestorePreview, onRestore: (RestorePolicy) -> Un
         if (preview.untouched > 0) Text("${preview.untouched} items on this phone are not in the file and will stay.")
         preview.problems.forEach { Notice(it, warning = true) }
         if (!preview.hasNew && !preview.hasChanges) Notice("Everything in this file is already on your phone.")
-        if (preview.hasNew) Button({ onRestore(RestorePolicy.KEEP_MINE) }, Modifier.fillMaxWidth()) { Text(if (demo) "Add demo wardrobe" else "Add new items only") }
+        if (preview.hasNew) Button({ onRestore(RestorePolicy.KEEP_MINE) }, Modifier.fillMaxWidth()) { Text("Add new items only") }
         if (preview.hasChanges) {
             OutlinedButton({ onRestore(RestorePolicy.USE_BACKUP) }, Modifier.fillMaxWidth()) { Text("Add new and replace different") }
             Text("Replacing uses the file's version of everything marked \"Different\". You can undo it until you close the app.", style = MaterialTheme.typography.bodySmall)

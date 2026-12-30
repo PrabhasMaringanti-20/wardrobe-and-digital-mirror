@@ -75,6 +75,7 @@ import com.offlinewardrobe.core.Garment
 import com.offlinewardrobe.core.MirrorState
 import com.offlinewardrobe.core.Silhouette
 import com.offlinewardrobe.core.Slot
+import com.offlinewardrobe.core.WardrobePool
 import kotlinx.coroutines.flow.drop
 import kotlin.math.absoluteValue
 
@@ -82,8 +83,21 @@ const val NOT_FIT = "Pictures only. This does not show size or fit."
 
 private val Arch = RoundedCornerShape(topStartPercent = 42, topEndPercent = 42, bottomStartPercent = 6, bottomEndPercent = 6)
 
+/** Says why the count is 0 and what to do about it. */
 @Composable
-fun MirrorScreen(vm: WardrobeViewModel, ui: MirrorUi, silhouette: Silhouette, undoLabel: String?, onIdeas: () -> Unit, onAdd: () -> Unit, onDemo: () -> Unit) {
+private fun NoCombinations(counts: WardrobePool, onAdd: () -> Unit, onSamples: () -> Unit) {
+    val missing = listOf(Slot.TOP to "a top", Slot.BOTTOM to "trousers", Slot.FOOTWEAR to "footwear").filter { counts[it.first].isEmpty() }.map { it.second }
+    Section("Why 0 combinations?") {
+        Text("A combination needs a clean top, trousers and footwear. Still missing: ${missing.joinToString()}.")
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onAdd) { Text("Open closet") }
+            TextButton(onSamples) { Text("Add sample clothes") }
+        }
+    }
+}
+
+@Composable
+fun MirrorScreen(vm: WardrobeViewModel, ui: MirrorUi, silhouette: Silhouette, undoLabel: String?, onIdeas: () -> Unit, onAdd: () -> Unit, onSamples: () -> Unit) {
     val counts = ui.countPool
     var naming by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.fillMaxSize()) {
@@ -96,9 +110,9 @@ fun MirrorScreen(vm: WardrobeViewModel, ui: MirrorUi, silhouette: Silhouette, un
             UndoButton(undoLabel, vm::undo)
         }
         if (ui.wardrobe.garments.isEmpty()) {
-            EmptyState("Your mirror is empty", "Photograph shirts, trousers and footwear to start mixing them. Everything stays on this phone.") {
-                Button(onAdd) { Text("Add your first item") }
-                TextButton(onDemo) { Text("Try the demo wardrobe") }
+            EmptyState("Your mirror is empty", "Photograph your own clothes, or add samples to see 75 combinations now. You can remove the samples later. Everything stays on this phone.") {
+                Button(onSamples) { Text("Add sample clothes") }
+                TextButton(onAdd) { Text("Add your first item") }
             }
             return@Column
         }
@@ -106,6 +120,7 @@ fun MirrorScreen(vm: WardrobeViewModel, ui: MirrorUi, silhouette: Silhouette, un
             // On short screens the mirror keeps a usable height and the page scrolls instead.
             val panel = (maxHeight - CONTROLS_HEIGHT).coerceAtLeast(MIN_PANEL)
             Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+                if (counts.baseCount == 0L) NoCombinations(counts, onAdd, onSamples)
                 MirrorPanel(vm, ui, silhouette, Modifier.fillMaxWidth().height(panel))
                 Text(NOT_FIT, Modifier.fillMaxWidth().padding(top = 4.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
                 SlotChips(vm, ui)
