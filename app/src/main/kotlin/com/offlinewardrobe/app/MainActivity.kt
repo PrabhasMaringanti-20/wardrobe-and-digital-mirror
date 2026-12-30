@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
     private val factory by lazy {
         viewModelFactory {
             initializer { WardrobeViewModel(container) }
-            initializer { AddViewModel(container.repository, applicationContext.contentResolver, createSavedStateHandle()) }
+            initializer { AddViewModel(container.repository, container.finder, applicationContext.contentResolver, createSavedStateHandle()) }
             initializer { BackupViewModel(container, applicationContext.contentResolver) }
             initializer { StylistViewModel(container) }
         }

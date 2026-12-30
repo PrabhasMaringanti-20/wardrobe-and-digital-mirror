@@ -102,7 +102,7 @@ private fun CameraView(newFile: () -> File, onPhoto: (File) -> Unit, onGallery: 
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             problem?.let { Notice(it, warning = true) }
-            Text("Lay items flat on a plain surface that contrasts with them. You can mark several items in one photo.", style = MaterialTheme.typography.bodyMedium)
+            Text("Lay items flat on a plain surface that contrasts with them. Several items are fine: leave a gap between them.", style = MaterialTheme.typography.bodyMedium)
             Button(
                 {
                     taking = true

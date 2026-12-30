@@ -146,6 +146,7 @@ object Categories {
     const val ETHNIC = "ethnic"
     const val LAYERS = "layers"
     const val ACCESSORIES = "accessories"
+    const val DRESSES = "dresses"
 
     val builtIn = listOf(
         Category(SHIRTS, "Shirts", Slot.TOP, 0),
@@ -154,6 +155,7 @@ object Categories {
         Category(ETHNIC, "Ethnic wear", Slot.FULL_BODY, 3),
         Category(LAYERS, "Layers", Slot.LAYER, 4),
         Category(ACCESSORIES, "Accessories", Slot.ACCESSORY, 5),
+        Category(DRESSES, "Dresses", Slot.FULL_BODY, 6),
     )
 
     /** Ethnic wear can be a full look (saree, sherwani set) or just a top (kurta over jeans). */

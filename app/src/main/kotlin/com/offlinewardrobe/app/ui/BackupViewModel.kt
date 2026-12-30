@@ -35,15 +35,17 @@ class BackupViewModel(private val app: AppContainer, private val resolver: Conte
 
     /** Writes the backup, then reads it back and checks every photo before reporting success. */
     fun export(uri: Uri) = work("Writing backup…", "No backup was made.") {
-        val written = (resolver.openOutputStream(uri, "wt") ?: throw IOException("That location can't be written to.")).use {
+        val exported = (resolver.openOutputStream(uri, "wt") ?: throw IOException("That location can't be written to.")).use {
             app.repository.export(it, app.preferences.settings.value.silhouette, BuildConfig.VERSION_NAME)
         }
+        val written = exported.manifest
         _ui.value = BackupUi.Working("Checking backup…")
         val check = app.repository.previewRestore(open(uri))
         val intact = check.preview.problems.isEmpty() && check.staged.images.size == written.images.size
         check.staged.discard()
         if (!intact) throw IOException("The file was written but did not read back correctly. Try another location.")
-        BackupUi.Done("Backup saved and checked: ${written.wardrobe.garments.size} items, ${written.wardrobe.outfits.size} outfits, ${written.images.size} image files.")
+        BackupUi.Done("Backup saved and checked: ${written.wardrobe.garments.size} items, ${written.wardrobe.outfits.size} outfits, ${written.images.size} image files." +
+            if (exported.leftOut.isEmpty()) "" else " Left out because their photos are missing: ${exported.leftOut.joinToString()}.")
     }
 
     fun preview(uri: Uri) = work("Checking backup…", UNCHANGED) { BackupUi.Preview(app.repository.previewRestore(open(uri))) }

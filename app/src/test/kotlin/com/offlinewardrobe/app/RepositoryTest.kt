@@ -21,6 +21,7 @@ import com.offlinewardrobe.core.ImageStore
 import com.offlinewardrobe.core.LaundryState
 import com.offlinewardrobe.core.NamedColour
 import com.offlinewardrobe.core.RestorePolicy
+import com.offlinewardrobe.core.SafetyCopy
 import com.offlinewardrobe.core.Silhouette
 import com.offlinewardrobe.core.Slot
 import com.offlinewardrobe.core.WardrobePool
@@ -54,9 +55,17 @@ class RepositoryTest {
         private val root = File(temp.root, name)
         val db = Room.databaseBuilder(context, WardrobeDatabase::class.java, File(root, "wardrobe.db").apply { parentFile!!.mkdirs() }.path).build()
         val images = ImageStore(File(root, "files")) { clock }
-        val repo = WardrobeRepository(db, images, Photos(File(root, "cache")), File(root, "cache"), now = { clock }).also { phones += this }
+        val repo = WardrobeRepository(db, images, Photos(File(root, "cache")), File(root, "cache"), now = { clock }, safety = SafetyCopy(File(root, "files/safety/wardrobe.json"))).also { phones += this }
 
         fun restart(): Phone { db.close(); return Phone(name).also { runBlocking { it.repo.prepare() } } }
+        /** Breaks the database file the way a failing disk would, then starts again. */
+        fun corrupt(): Phone {
+            db.close()
+            listOf("-wal", "-shm").forEach { File(root, "wardrobe.db$it").delete() }
+            File(root, "wardrobe.db").writeBytes(ByteArray(8192) { (it % 251).toByte() })
+            return Phone(name)
+        }
+        fun safetyFile() = File(root, "files/safety/wardrobe.json")
         fun originals() = File(root, "files/images/originals").listFiles().orEmpty().map { it.name }.sorted()
     }
 
@@ -198,5 +207,45 @@ class RepositoryTest {
         assertEquals(1, p.repo.snapshots.first { it.garments.isNotEmpty() }.garments.size)
         assertFalse(p.repo.edit("nothing") { it })
         assertEquals("Saved Teal shirt", p.repo.undoLabel.first())
+    }
+
+    @Test fun `a damaged database is rebuilt from the safety copy`() = runBlocking {
+        val p = phone()
+        val ids = TestPhotos.acceptanceWardrobe(p.repo)
+        p.repo.edit("outfit") { Edits.saveOutfit(it, "o", "Office", ids.values.map { it.first() }, 1) }
+        val before = p.repo.current()
+        val after = p.corrupt()
+        assertEquals(13, after.repo.prepare().recovered)
+        assertEquals(before, after.repo.current())
+        assertEquals(0, after.restart().repo.prepare().recovered) // Only once.
+    }
+
+    @Test fun `deleting everything on purpose stays deleted`() = runBlocking {
+        val p = phone()
+        val id = TestPhotos.save(p.repo, NamedColour.TEAL, TestPhotos.draft(Categories.SHIRTS, Slot.TOP))
+        p.repo.edit("Deleted") { Edits.deleteGarment(it, id) }
+        assertEquals(0, p.restart().repo.current().garments.size)
+    }
+
+    @Test fun `with no readable rows at all, photos are never tidied away`() = runBlocking {
+        val p = phone()
+        TestPhotos.save(p.repo, NamedColour.TEAL, TestPhotos.draft(Categories.SHIRTS, Slot.TOP))
+        p.safetyFile().writeText("{")
+        clock += 30 * ImageStore.GRACE_MILLIS
+        val after = p.corrupt()
+        assertNull(after.repo.prepare().sweep)
+        assertEquals(1, after.originals().size)
+    }
+
+    @Test fun `one lost photo does not block a backup of the rest`() = runBlocking {
+        val p = phone()
+        TestPhotos.acceptanceWardrobe(p.repo)
+        val lost = p.repo.current().garments.first()
+        p.images.file(ImageRef(ImageKind.CROP, lost.cropFile)).delete()
+        val zip = ByteArrayOutputStream()
+        val made = p.repo.export(zip, Silhouette(), "test")
+        assertEquals(listOf(lost.name), made.leftOut)
+        assertEquals(12, made.manifest.wardrobe.garments.size)
+        assertEquals(13, p.repo.current().garments.size) // The item itself stays.
     }
 }

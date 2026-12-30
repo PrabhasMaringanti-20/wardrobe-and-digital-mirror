@@ -1,0 +1,8 @@
+numpy<2.4
+pillow
+scipy
+tensorflow-cpu==2.22.1
+tf2onnx
+onnx
+onnxconverter-common
+onnxruntime==1.32.0

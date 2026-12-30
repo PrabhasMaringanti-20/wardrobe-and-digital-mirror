@@ -172,6 +172,38 @@ class StorageTest {
         assertThrows(BackupException::class.java) { export(s) }
     }
 
+    @Test fun `a stored photo that was cut short is replaced by the next good copy`() {
+        val name = store.put(ImageKind.ORIGINAL, "jpg", "whole photo".byteInputStream())
+        val file = store.file(ImageRef(ImageKind.ORIGINAL, name))
+        file.writeText("who")
+        assertEquals(name, store.put(ImageKind.ORIGINAL, "jpg", "whole photo".byteInputStream()))
+        assertEquals("whole photo", file.readText())
+    }
+
+    @Test fun `the safety copy round-trips, and a damaged one says so`() {
+        val file = File(temp.root, "safety/wardrobe.json")
+        val copy = SafetyCopy(file)
+        assertEquals(SafetyCopy.Content.None, copy.read())
+        val s = seeded()
+        assertTrue(copy.write(s))
+        assertEquals(SafetyCopy.Content.Wardrobe(s), copy.read())
+        file.writeText("{\"garments\": [")
+        assertEquals(SafetyCopy.Content.Damaged, copy.read())
+    }
+
+    @Test fun `when the safety copy cannot be written, deleted items still do not come back`() {
+        val file = File(temp.root, "safety/wardrobe.json")
+        val copy = SafetyCopy(file)
+        val s = seeded()
+        copy.write(s)
+        File(file.path + ".part").mkdirs() // Something is in the way of the next write.
+        assertEquals(false, copy.write(s))
+        assertEquals(SafetyCopy.Content.Wardrobe(s), copy.read())
+        File(file.path + ".part").mkdirs()
+        assertEquals(false, copy.write(WardrobeSnapshot(s.categories)))
+        assertEquals(SafetyCopy.Content.None, copy.read())
+    }
+
     @Test fun `the shipped demo is a valid backup with 75 base combinations`() {
         val file = File("../app/src/main/assets/demo-wardrobe.zip")
         val staged = file.inputStream().use { BackupArchive.stage(it, File(temp.root, "demo")) }

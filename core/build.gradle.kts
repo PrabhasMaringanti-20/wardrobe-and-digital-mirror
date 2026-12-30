@@ -16,6 +16,9 @@ java {
 
 dependencies {
     api(libs.kotlinx.serialization.json)
+    // The same classes ship in the Android and desktop libraries. The app or the tests bring the real one.
+    compileOnly(libs.onnxruntime.desktop)
+    testImplementation(libs.onnxruntime.desktop)
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
 }

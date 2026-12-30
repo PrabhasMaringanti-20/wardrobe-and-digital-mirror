@@ -81,11 +81,16 @@ fun MoreScreen(vm: WardrobeViewModel, stylist: StylistViewModel, stylistUi: Styl
                 Text("Simulated stylist: how it should behave", style = MaterialTheme.typography.titleSmall)
                 ChipChoice(LocalFakeStylingService.Mode.entries, { it == stylistUi.mode }, { it.label }, stylist::setMode)
             }
+            Section("Automatic photo tools") {
+                Text("Finding clothes, naming them and removing backgrounds all run on this phone. Your photos are not sent anywhere or used for training.")
+                Text("Built with Google's MediaPipe Magic Touch and MobileNetV3 (Apache 2.0), Open Images labels (CC BY 4.0) and Microsoft's ONNX Runtime (MIT).", style = MaterialTheme.typography.bodySmall)
+            }
             Section("What this app can't do") {
                 Text("It does not know your size and never predicts whether something fits.")
                 Text("Colours are estimates. Light, shade and cameras change them, so confirm the ones that matter.")
                 Text("Ideas come from fixed colour and tag rules, not from a trained model or fashion expert.")
-                Text("Hiding a background only works on a plain backdrop that differs from the garment.")
+                Text("It can miss or misname clothes in a photo, mostly when they overlap or the background is busy. You check each one before it is saved.")
+                Text("It can't recognise ethnic wear, so choose that category yourself.")
             }
         }
     }

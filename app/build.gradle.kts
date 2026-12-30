@@ -16,9 +16,12 @@ android {
         applicationId = "com.offlinewardrobe.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "0.1.1"
+        versionCode = 3
+        versionName = "0.2.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // The photo tools' native library is large, so ship phone processors only. PC emulators need x86_64.
+        // Elsewhere the app still runs, and items are marked by hand.
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") + if (providers.gradleProperty("onDevice").isPresent) listOf("x86_64") else emptyList() }
     }
 
     // Device tests empty the wardrobe, and Gradle uninstalls the app afterwards. A separate app id keeps them
@@ -60,7 +63,11 @@ android {
         }
     }
 
-    packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
+    packaging {
+        resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        jniLibs.useLegacyPackaging = true // Compressed: a 40 MB smaller download.
+    }
+    androidResources { noCompress += "onnx" }
 }
 
 kotlin {
@@ -89,6 +96,7 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.exifinterface)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.onnxruntime.android)
 
     debugImplementation(libs.compose.ui.test.manifest)
     "deviceTestImplementation"(libs.compose.ui.test.manifest)

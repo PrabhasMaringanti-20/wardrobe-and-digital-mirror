@@ -24,6 +24,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -64,6 +65,12 @@ fun IdeasScreen(vm: WardrobeViewModel, ui: IdeasUi?, mirror: MirrorUi, settings:
         LazyColumn(Modifier.weight(1f).testTag("ideas"), contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             item {
                 Column {
+                    var wish by rememberSaveable { mutableStateOf(ui.wish) }
+                    OutlinedTextField(
+                        wish, { wish = it; vm.setWish(it) }, Modifier.fillMaxWidth(), singleLine = true,
+                        label = { Text("Describe what you want") }, placeholder = { Text("office, blue shirt, not black") },
+                        supportingText = if (ui.unknown.isEmpty()) null else ({ Text("Not used: ${ui.unknown.joinToString()}") }),
+                    )
                     ChipChoice(listOf(null) + CleanText.occasions, { it == ui.occasion }, { it?.replaceFirstChar(Char::uppercase) ?: "Any" }, vm::setOccasion)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(ui.fullOutfits, { vm.showFullOutfitIdeas(!ui.fullOutfits) }, { Text("Full outfits") })
@@ -73,13 +80,15 @@ fun IdeasScreen(vm: WardrobeViewModel, ui: IdeasUi?, mirror: MirrorUi, settings:
                     val lines = listOfNotNull(
                         locked.takeIf { it.isNotEmpty() }?.let { "Locked: ${it.joinToString()}. Showing ${ui.ideas.size} that keep it." },
                         mirror.countPool.hiddenDirty.takeIf { it > 0 }?.let { "$it in laundry, left out." },
-                        "Showing the best ${ui.ideas.size}.".takeIf { locked.isEmpty() && ui.ideas.size < ui.total },
+                        "Showing the best ${ui.ideas.size}.".takeIf { locked.isEmpty() && ui.ideas.size < ui.total && ui.wish.isBlank() },
+                        "${ui.ideas.size} match your words.".takeIf { locked.isEmpty() && ui.wish.isNotBlank() && ui.ideas.isNotEmpty() },
                     )
                     if (lines.isNotEmpty()) Text(lines.joinToString(" "), Modifier.padding(vertical = 4.dp), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (ui.ideas.isEmpty()) item {
-                EmptyState("No combinations yet", if (ui.fullOutfits) "Add ethnic wear and footwear, or mark some clean." else "You need at least one clean shirt, one pair of trousers and one pair of footwear.")
+                if (ui.wish.isNotBlank() && ui.total > 0) EmptyState("Nothing matches those words", "Try fewer words, or check that the pieces are clean.")
+                else EmptyState("No combinations yet", if (ui.fullOutfits) "Add ethnic wear or a dress and footwear, or mark some clean." else "You need at least one clean shirt, one pair of trousers and one pair of footwear.")
             }
             items(ui.ideas, key = { it.combination.key }) { idea -> IdeaCard(idea.combination, idea.reasons.joinToString(" · ") { it.text }) { onShow(idea.combination) } }
             item { OutlinedButton(onStylist, Modifier.fillMaxWidth()) { Text("Ask the simulated stylist") } }

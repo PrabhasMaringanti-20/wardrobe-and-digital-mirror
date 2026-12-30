@@ -1,11 +1,12 @@
 # Wardrobe Mirror
 
 Photograph your clothes, mix them on a body outline before you dress, and save the outfits you like.
-Everything stays on the phone. The app has no internet permission, no account and no paid service.
+Everything stays on the phone, including the networks that find clothes in your photos.
+The app has no internet permission, no account and no paid service.
 
-| Mirror | Layers, dark, locked shirt | Two items from one photo | Before anything is sent |
+| Mirror | Layers, dark, locked shirt | Items found in one photo | Ideas from your words |
 |---|---|---|---|
-| ![Mirror](docs/screenshots/mirror.png) | ![Layers](docs/screenshots/mirror-dark-layered.png) | ![Crop](docs/screenshots/crop-two-items.png) | ![Consent](docs/screenshots/consent.png) |
+| ![Mirror](docs/screenshots/mirror.png) | ![Layers](docs/screenshots/mirror-dark-layered.png) | ![Crop](docs/screenshots/crop-found-items.png) | ![Ideas](docs/screenshots/ideas-described.png) |
 
 The clothes in these pictures are drawn by code. No real photos are in this repository.
 
@@ -51,23 +52,31 @@ Results so far, and what is still untested: [`docs/verification.md`](docs/verifi
 
 ## What it does
 
-- **Add items** with the camera or Android's photo picker. Mark several items in one photo; the original is stored once.
+- **Add items** with the camera or Android's photo picker. The app finds each piece of clothing in the photo, removes its
+  background and suggests upper wear, layer, bottom wear, dress, footwear or accessory. You check it before it is saved.
+  Tap a missed item to add it, or draw a box by hand. The original photo is stored once.
 - **Edit** the crop, category, colour, tags and where the item sits on the outline.
 - **Mix** by swiping. Lock a piece to keep it while the rest change. Motion follows the phone's setting or your own.
 - **Laundry**: dirty pieces are left out unless you turn them on in **More**.
+- **Search and ideas in your own words**, such as `office, blue shirt, not black`. Common Telugu and Hindi clothing words
+  and small typing slips work too. Words it can't use are shown.
 - **Ideas** are ranked on the phone by colour, contrast, shared tags, occasion and how recently you wore a piece.
 - **Plan** five days, search offline, mark favourites, and undo up to 20 changes until the app closes.
 - **Back up** to one ZIP with `backup.json` and every photo. Restore shows a preview first and never deletes items.
 
-Shirts, trousers, footwear, ethnic wear, layers and accessories are supported. Ethnic wear fills the whole outline
+Shirts, trousers, dresses, footwear, ethnic wear, layers and accessories are supported. Ethnic wear fills the whole outline
 by default, so it is counted as a full outfit beside the shirt × trousers × footwear number. Set a piece to
 **Top only (kurta)** or **Bottom only** to mix it with the rest.
 
 ## Good to know
 
 - Colours are estimates from the photo. They read "Approx." until you confirm them.
-- **Hide plain background** works best on a plain backdrop that contrasts with the item. A white shirt on a pale wall can
-  lose parts, so it is off until you turn it on, and the original photo is never changed.
+- **For the best automatic results**, lay clothes on a plain surface with a gap between them. Overlapping clothes and busy
+  backgrounds are often missed. Kurtas and sarees must be set to **Ethnic wear** by hand. The original photo never changes.
+- The photo tools run on the phone and nothing is uploaded. They work on phones with ARM processors, which is nearly all of them.
+  Elsewhere the app still works and you draw the boxes.
+- After each change the app also keeps a second copy of its list, in case Android finds the database damaged. That copy is on
+  the same phone, so it does not replace a backup.
 - **The backup is not encrypted.** It includes your original photos, which can hold the time and place they were taken.
 - Android's own cloud backup is off for this app. If you lose the phone without a backup file, the wardrobe is gone.
 - If you refuse camera access, your items stay and you can still choose photos. The picker needs no permission.
@@ -76,14 +85,17 @@ by default, so it is counted as a full outfit beside the shirt × trousers × fo
 
 | Module | Holds |
 |---|---|
-| `core` | Plain Kotlin: combinations, ranking, colours, planner, backup format, undo edits, `/suggest` contract |
+| `core` | Plain Kotlin: combinations, ranking, colours, planner, backup format, undo edits, finding clothes, word search, `/suggest` contract |
 | `app` | Compose screens, CameraX, Room, private image files |
 | `demo` | Draws the sample clothes and packs them as a backup |
+| `tools/vision` | How the two photo networks were made and scored. Not needed to build the app |
 
 Room tables: `garment`, `category`, `outfit`, `outfit_item`, `wear_event`, `clean_state`
 ([exported schema](app/schemas/com.offlinewardrobe.app.data.WardrobeDatabase/1.json)).
 Formats: [`backup.json`](docs/schema/backup.schema.json) and [`POST /suggest`](docs/suggest-api.md), with samples in
 [`docs/examples`](docs/examples).
+
+Design choices and failure handling: [`docs/design/offline-wardrobe.md`](docs/design/offline-wardrobe.md).
 
 Photos are named by their SHA-256 in app-private storage. A photo no longer used by any item, or by undo, is set aside
 after 24 hours and deleted 7 days later.

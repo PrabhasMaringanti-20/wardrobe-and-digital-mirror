@@ -13,6 +13,7 @@ import com.offlinewardrobe.core.Garment
 import com.offlinewardrobe.core.LaundryState
 import com.offlinewardrobe.core.MirrorState
 import com.offlinewardrobe.core.Outfit
+import com.offlinewardrobe.core.OutfitWish
 import com.offlinewardrobe.core.RankContext
 import com.offlinewardrobe.core.RankedCombination
 import com.offlinewardrobe.core.RulesEngine
@@ -51,9 +52,12 @@ data class MirrorUi(
     val editing: Outfit? get() = wardrobe.outfits.firstOrNull { it.id == mirror.editingOutfitId }
 }
 
-data class IdeasUi(val occasion: String?, val fullOutfits: Boolean, val total: Long, val ideas: List<RankedCombination>)
+data class IdeasUi(
+    val occasion: String?, val fullOutfits: Boolean, val total: Long, val ideas: List<RankedCombination>,
+    val wish: String = "", val unknown: List<String> = emptyList(),
+)
 
-private data class IdeaFilter(val occasion: String? = null, val fullOutfits: Boolean = false)
+private data class IdeaFilter(val occasion: String? = null, val fullOutfits: Boolean = false, val wish: String = "")
 
 class WardrobeViewModel(private val app: AppContainer) : ViewModel() {
     private val repository = app.repository
@@ -78,21 +82,28 @@ class WardrobeViewModel(private val app: AppContainer) : ViewModel() {
     }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     val ideas: StateFlow<IdeasUi?> = combine(mirrorUi.filterNotNull(), ideaFilter, _today, ::Triple).mapLatest { (ui, filter, day) ->
+        val wish = OutfitWish.from(filter.wish)
+        val occasion = wish.occasion ?: filter.occasion
+        val full = filter.fullOutfits || wish.fullOutfits
         val context = RankContext(
-            occasion = filter.occasion, today = day.toEpochDay(), lastWorn = ui.wardrobe.lastWorn(day.toEpochDay()),
+            occasion = occasion, today = day.toEpochDay(), lastWorn = ui.wardrobe.lastWorn(day.toEpochDay()),
             locked = ui.mirror.locked.mapNotNull { slot -> ui.mirror.selected[slot]?.let { slot to it } }.toMap(),
         )
-        val source = if (filter.fullOutfits) CombinationEngine.fullOutfits(ui.countPool) else CombinationEngine.base(ui.countPool)
+        val source = if (full) CombinationEngine.fullOutfits(ui.countPool) else CombinationEngine.base(ui.countPool)
         IdeasUi(
-            filter.occasion, filter.fullOutfits,
-            if (filter.fullOutfits) ui.countPool.fullOutfitCount else ui.countPool.baseCount,
-            RulesEngine.rank(source, context),
+            occasion, full,
+            if (full) ui.countPool.fullOutfitCount else ui.countPool.baseCount,
+            RulesEngine.rank(source.filter(wish::allows), context),
+            filter.wish, wish.unknown,
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     init {
         app.scope.launch {
-            try { repository.prepare() } catch (e: IOException) { say("Tidying photos failed: ${e.message}") }
+            try {
+                val recovered = repository.prepare().recovered
+                if (recovered > 0) say("The wardrobe file was damaged. Put back $recovered items from the safety copy.")
+            } catch (e: IOException) { say("Tidying photos failed: ${e.message}") }
         }
     }
 
@@ -160,6 +171,8 @@ class WardrobeViewModel(private val app: AppContainer) : ViewModel() {
     // --- settings
 
     fun updateSettings(change: (Settings) -> Settings) = app.preferences.update(change)
+
+    fun setWish(value: String) { ideaFilter.value = ideaFilter.value.copy(wish = value.take(120)) }
 
     fun setOccasion(value: String?) { ideaFilter.value = ideaFilter.value.copy(occasion = value) }
 

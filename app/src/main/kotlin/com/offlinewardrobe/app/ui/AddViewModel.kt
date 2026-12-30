@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.offlinewardrobe.app.data.ClothesFinder
 import com.offlinewardrobe.app.data.CroppedImage
 import com.offlinewardrobe.app.data.GarmentDraft
 import com.offlinewardrobe.app.data.PhotoSource
@@ -14,9 +15,11 @@ import com.offlinewardrobe.app.data.StagedPhoto
 import com.offlinewardrobe.app.data.WardrobeRepository
 import com.offlinewardrobe.core.Categories
 import com.offlinewardrobe.core.CropRect
+import com.offlinewardrobe.core.FoundItem
 import com.offlinewardrobe.core.Garment
 import com.offlinewardrobe.core.ImageKind
 import com.offlinewardrobe.core.ImageRef
+import com.offlinewardrobe.core.Seed
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -24,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -40,6 +44,8 @@ data class AddSession(
     val drafts: List<GarmentDraft> = listOf(GarmentDraft()),
     val selected: Int = 0,
     val editingExisting: Boolean = false,
+    /** Set before the automatic search starts. If the search ever took the app down, reopening does not repeat it. */
+    val searched: Boolean = false,
 ) {
     val draft: GarmentDraft get() = drafts[selected]
 }
@@ -50,17 +56,23 @@ data class AddUi(
     /** Crop previews by draft id. */
     val previews: Map<String, CroppedImage> = emptyMap(),
     val busy: Boolean = false,
+    /** The automatic search is running. */
+    val finding: Boolean = false,
+    /** What the search did, in plain words. */
+    val note: String? = null,
     val error: String? = null,
 )
 
 class AddViewModel(
     private val repository: WardrobeRepository,
+    private val finder: ClothesFinder,
     private val resolver: ContentResolver,
     private val saved: SavedStateHandle,
 ) : ViewModel() {
     private val _ui = MutableStateFlow(AddUi())
     val ui: StateFlow<AddUi> = _ui.asStateFlow()
     private val previewJobs = HashMap<String, Job>()
+    private var search: Job? = null
 
     init {
         saved.get<String>(KEY)?.let { text ->
@@ -106,11 +118,71 @@ class AddViewModel(
                     ?: repository.images.file(ImageRef(ImageKind.ORIGINAL, session.originalFile!!))
                 val photo = withContext(Dispatchers.IO) { repository.photos.decodeUpright(file, VIEW_SIDE) }
                 _ui.value = AddUi(photo = photo)
-                keep(session)
-                session.drafts.forEach(::refreshPreview)
+                if (session.stagedPath != null && !session.searched) {
+                    keep(session.copy(searched = true))
+                    findClothes(photo)
+                } else {
+                    keep(session)
+                    session.drafts.forEach(::refreshPreview)
+                }
             } catch (e: IOException) {
                 fail(e.message ?: "That photo could not be read.")
             }
+        }
+    }
+
+    private fun findClothes(photo: Bitmap) {
+        _ui.update { it.copy(finding = true) }
+        search = viewModelScope.launch {
+            val found = withContext(Dispatchers.Default) { finder.find(photo) { isActive } }
+            val drafts = found.orEmpty().map(::draftOf)
+            change { s -> if (drafts.isEmpty()) s else s.copy(drafts = drafts, selected = 0) }
+            _ui.update {
+                it.copy(
+                    finding = false,
+                    note = when {
+                        found == null -> "Automatic tools can't run on this phone. Draw a box around each item."
+                        drafts.isEmpty() -> "No clothes stood out in this photo. Draw a box around each item."
+                        drafts.size == 1 -> "Found 1 item. Check it, or tap another item in the photo to add it."
+                        else -> "Found ${drafts.size} items. Check each one, or tap another item in the photo to add it."
+                    },
+                )
+            }
+            _ui.value.session?.drafts?.forEach(::refreshPreview)
+        }
+    }
+
+    /** Stops the search and leaves one box to place by hand. */
+    fun markByHand() {
+        search?.cancel()
+        _ui.update { it.copy(finding = false, note = null) }
+        _ui.value.session?.drafts?.forEach(::refreshPreview)
+    }
+
+    /** The owner's own changes win over a search that has not finished. */
+    private fun takeOver() { if (_ui.value.finding) markByHand() }
+
+    private fun draftOf(item: FoundItem): GarmentDraft {
+        val category = item.guess?.categoryId ?: Categories.SHIRTS
+        return GarmentDraft(
+            crop = item.crop, hideBackground = true, seeds = item.seeds, categoryId = category,
+            slot = Categories.slotChoices(category).first(), guess = item.guess, unsure = item.guess == null,
+        )
+    }
+
+    /** Adds the item under a tap on an unmarked part of the photo. */
+    fun addAt(x: Float, y: Float) {
+        val photo = _ui.value.photo ?: return
+        if (_ui.value.finding || finder.works == false) return
+        _ui.update { it.copy(finding = true, note = null) }
+        search = viewModelScope.launch {
+            val found = withContext(Dispatchers.Default) { finder.findAt(photo, Seed(x, y)) }
+            if (found != null) change { s ->
+                val draft = draftOf(found)
+                refreshPreview(draft)
+                s.copy(drafts = s.drafts + draft, selected = s.drafts.size)
+            }
+            _ui.update { it.copy(finding = false, note = if (found == null) "Nothing clear there. Use \"Mark another item\" to draw a box." else null) }
         }
     }
 
@@ -128,25 +200,34 @@ class AddViewModel(
 
     fun select(index: Int) = change { it.copy(selected = index.coerceIn(it.drafts.indices)) }
 
-    fun update(edit: (GarmentDraft) -> GarmentDraft) = change { s ->
-        val before = s.draft
-        val after = edit(before)
-        if (after.crop != before.crop || after.hideBackground != before.hideBackground) refreshPreview(after)
-        s.copy(drafts = s.drafts.mapIndexed { i, d -> if (i == s.selected) after else d })
+    fun update(edit: (GarmentDraft) -> GarmentDraft) {
+        takeOver()
+        change { s ->
+            val before = s.draft
+            val after = edit(before)
+            if (after.crop != before.crop || after.hideBackground != before.hideBackground) refreshPreview(after)
+            s.copy(drafts = s.drafts.mapIndexed { i, d -> if (i == s.selected) after else d })
+        }
     }
 
-    fun setCategory(id: String) = update { it.copy(categoryId = id, slot = Categories.slotChoices(id).first()) }
+    fun setCategory(id: String) {
+        clearError()
+        update { it.copy(categoryId = id, slot = Categories.slotChoices(id).first(), guess = null, unsure = false) }
+    }
 
-    fun addDraft() = change { s ->
+    fun addDraft() { takeOver(); change(::withNewBox) }
+
+    private fun withNewBox(s: AddSession): AddSession {
         // Offset each new box so it does not hide the one below it.
         val shift = 0.06f * (s.drafts.size % 5)
         val draft = GarmentDraft(crop = CropRect(0.25f, 0.25f, 0.65f, 0.65f).movedBy(shift, shift), hideBackground = s.draft.hideBackground)
         refreshPreview(draft)
-        s.copy(drafts = s.drafts + draft, selected = s.drafts.size)
+        return s.copy(drafts = s.drafts + draft, selected = s.drafts.size)
     }
 
-    fun removeDraft() = change { s ->
-        if (s.drafts.size == 1) s else s.copy(drafts = s.drafts - s.draft, selected = (s.selected - 1).coerceAtLeast(0))
+    fun removeDraft() {
+        clearError()
+        change { s -> if (s.drafts.size == 1) s else s.copy(drafts = s.drafts - s.draft, selected = (s.selected - 1).coerceAtLeast(0)) }
     }
 
     private fun refreshPreview(draft: GarmentDraft) {
@@ -154,14 +235,20 @@ class AddViewModel(
         previewJobs[draft.id]?.cancel()
         previewJobs[draft.id] = viewModelScope.launch {
             delay(120) // Wait for the drag to pause.
-            val preview = withContext(Dispatchers.Default) { repository.photos.crop(photo, draft.crop, draft.hideBackground, PREVIEW_SIDE) }
+            val preview = withContext(Dispatchers.Default) { repository.photos.crop(photo, draft.crop, draft.hideBackground, PREVIEW_SIDE, draft.seeds) }
             _ui.update { it.copy(previews = it.previews + (draft.id to preview)) }
         }
     }
 
     fun save(onSaved: (Int) -> Unit) {
         val session = _ui.value.session ?: return
-        if (_ui.value.busy) return
+        if (_ui.value.busy || _ui.value.finding) return
+        val unnamed = session.drafts.indexOfFirst { it.unsure }
+        if (unnamed >= 0) {
+            select(unnamed)
+            _ui.update { it.copy(error = if (session.drafts.size == 1) "Choose a category for this item." else "Choose a category for item ${unnamed + 1}, or remove it.") }
+            return
+        }
         val source = session.stagedPath?.let { PhotoSource.New(StagedPhoto(File(it), session.extension!!)) }
             ?: PhotoSource.Existing(session.originalFile!!)
         _ui.update { it.copy(busy = true, error = null) }
@@ -170,6 +257,7 @@ class AddViewModel(
                 val ids = repository.savePhoto(source, session.drafts)
                 saved.remove<String>(KEY)
                 _ui.value = AddUi()
+                releaseFinder()
                 onSaved(ids.size)
                 null
             } catch (e: IOException) {
@@ -183,13 +271,22 @@ class AddViewModel(
 
     fun cancel() {
         discardFile()
+        releaseFinder()
         saved.remove<String>(KEY)
         _ui.value = AddUi()
     }
 
     fun clearError() = _ui.update { it.copy(error = null) }
 
+    /** Waits for any running search off the main thread, then frees the networks' memory. */
+    private fun releaseFinder() {
+        previewJobs.values.forEach { it.cancel() }
+        previewJobs.clear()
+        viewModelScope.launch(Dispatchers.Default) { finder.release() }
+    }
+
     private fun discardFile() {
+        search?.cancel()
         previewJobs.values.forEach { it.cancel() }
         previewJobs.clear()
         _ui.value.session?.stagedPath?.let { File(it).delete() }

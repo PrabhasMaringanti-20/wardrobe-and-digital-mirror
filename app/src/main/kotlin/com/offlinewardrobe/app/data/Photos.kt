@@ -11,6 +11,7 @@ import com.offlinewardrobe.core.CropRect
 import com.offlinewardrobe.core.Cutout
 import com.offlinewardrobe.core.ImageStore
 import com.offlinewardrobe.core.NamedColour
+import com.offlinewardrobe.core.Seed
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -21,10 +22,15 @@ class PhotoException(message: String, cause: Throwable? = null) : IOException(me
 /** A photo waiting in the cache while the owner marks crops. It is not part of the wardrobe yet. */
 data class StagedPhoto(val file: File, val extension: String)
 
-class CroppedImage(val bitmap: Bitmap, val backgroundHidden: Boolean, val colour: NamedColour, val rgb: Int)
+/** How the background of a crop was hidden. */
+enum class Backdrop { KEPT, HIDDEN_BY_SHAPE, HIDDEN_BY_COLOUR }
+
+class CroppedImage(val bitmap: Bitmap, val backdrop: Backdrop, val colour: NamedColour, val rgb: Int) {
+    val backgroundHidden get() = backdrop != Backdrop.KEPT
+}
 
 /** Reads photos without ever writing to the original. */
-class Photos(cacheDir: File) {
+class Photos(cacheDir: File, private val finder: ClothesFinder? = null) {
     private val staging = File(cacheDir, "staging")
 
     fun newStagingFile(): File {
@@ -98,7 +104,8 @@ class Photos(cacheDir: File) {
         ExifInterface.ORIENTATION_NORMAL
     }
 
-    fun crop(upright: Bitmap, rect: CropRect, hideBackground: Boolean, maxSide: Int = CROP_SIDE): CroppedImage {
+    /** Cuts out one item. [seeds] are points on it, so a neighbour inside the same box is left out. */
+    fun crop(upright: Bitmap, rect: CropRect, hideBackground: Boolean, maxSide: Int = CROP_SIDE, seeds: List<Seed> = emptyList()): CroppedImage {
         val x = (rect.left * upright.width).toInt().coerceIn(0, upright.width - 1)
         val y = (rect.top * upright.height).toInt().coerceIn(0, upright.height - 1)
         val w = (rect.width * upright.width).toInt().coerceIn(1, upright.width - x)
@@ -107,12 +114,18 @@ class Photos(cacheDir: File) {
         val cut = Bitmap.createBitmap(upright, x, y, w, h, Matrix().apply { setScale(scale, scale) }, true)
         val pixels = IntArray(cut.width * cut.height)
         cut.getPixels(pixels, 0, cut.width, 0, 0, cut.width, cut.height)
-        val cleared = if (hideBackground) Cutout.hidePlainBackground(pixels, cut.width, cut.height) else null
+        val alpha = if (hideBackground) finder?.cutout(upright, rect, seeds, cut.width, cut.height) else null
+        val cleared = when {
+            alpha != null -> IntArray(pixels.size) { ((alpha[it] * 255 + 0.5f).toInt() shl 24) or (pixels[it] and 0xFFFFFF) }
+            hideBackground -> Cutout.hidePlainBackground(pixels, cut.width, cut.height)
+            else -> null
+        }
         val (colour, rgb) = Colours.estimate(cleared ?: pixels, cut.width, cut.height)
         val bitmap = if (cleared == null) cut else {
             Bitmap.createBitmap(cleared, cut.width, cut.height, Bitmap.Config.ARGB_8888)
         }
-        return CroppedImage(bitmap, cleared != null, colour, rgb)
+        val backdrop = if (cleared == null) Backdrop.KEPT else if (alpha != null) Backdrop.HIDDEN_BY_SHAPE else Backdrop.HIDDEN_BY_COLOUR
+        return CroppedImage(bitmap, backdrop, colour, rgb)
     }
 
     /** PNG keeps a cleared background; everything else is JPEG. */

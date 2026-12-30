@@ -37,6 +37,20 @@ Schema: [`schema/suggest.schema.json`](schema/suggest.schema.json). Example body
 The app treats the answer as untrusted. It drops unknown refs and incomplete outfits, and shows `note` as plain text cut
 to 60 characters. Nothing in an answer can change the wardrobe.
 
+### Errors, limits and retries
+
+| Rule | Value |
+|---|---|
+| Error body, for every 4xx and 5xx | `{ "error": { "code": "rate_limited", "message": "…", "requestId": "…", "retryable": true } }` |
+| Largest request | 500 items, 64 KB. Larger gets `413` |
+| Largest answer | 20 suggestions, 16 KB. The app stops reading after that |
+| Timeout on the phone | 10 seconds, then local ideas |
+| Too many requests | `429` with `Retry-After`. The app shows a message and does not retry by itself |
+| Retrying | The owner taps again. Nothing is stored, so a repeat is safe, but it can cost money. Send an `Idempotency-Key` per approval and let the backend return its first answer for 24 hours |
+| New versions | Add optional fields only. A breaking change raises `schemaVersion` and keeps the old one working |
+
+These rules are part of the plan. No code uses them yet, because no network client exists.
+
 Any other status, a timeout or no network leads to "No network connection" or a similar message. Local ideas keep working.
 
 ## Consent

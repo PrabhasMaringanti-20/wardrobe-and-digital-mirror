@@ -1,7 +1,12 @@
 package com.offlinewardrobe.app
 
 import android.Manifest
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings.Global
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsMatcher
@@ -22,10 +27,13 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.offlinewardrobe.app.data.Backdrop
 import com.offlinewardrobe.app.data.Settings
+import com.offlinewardrobe.app.ui.AddViewModel
 import com.offlinewardrobe.app.ui.BackupUi
 import com.offlinewardrobe.app.ui.BackupViewModel
 import com.offlinewardrobe.core.Edits
@@ -33,6 +41,7 @@ import com.offlinewardrobe.core.ImageKind
 import com.offlinewardrobe.core.ImageRef
 import com.offlinewardrobe.core.MirrorState
 import com.offlinewardrobe.core.RestorePolicy
+import com.offlinewardrobe.core.Seed
 import com.offlinewardrobe.core.Slot
 import com.offlinewardrobe.core.WardrobeSnapshot
 import kotlinx.coroutines.runBlocking
@@ -44,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
+import kotlin.math.abs
 
 /**
  * The parts only a device can show: the real camera, and text fields inside dialogs.
@@ -148,7 +158,50 @@ class DeviceFlowTest {
         file.delete()
     }
 
+    /** The real networks, loaded from the installed app on this processor. */
+    @Test fun theAutomaticPhotoToolsRunOnThisDevice() {
+        val photo = Bitmap.createBitmap(900, 900, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(photo).apply { drawColor(0xFFE4DFD3.toInt()) }
+        fun shape(colour: Long, vararg xy: Float) = canvas.drawPath(
+            Path().apply { moveTo(xy[0], xy[1]); for (i in 2 until xy.size step 2) lineTo(xy[i], xy[i + 1]); close() },
+            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = colour.toInt() },
+        )
+        shape(0xFF8C2233, 150f, 80f, 200f, 105f, 250f, 80f, 310f, 105f, 390f, 220f, 330f, 260f, 295f, 215f, 295f, 430f, 105f, 430f, 105f, 215f, 70f, 260f, 10f, 220f, 90f, 105f)
+        shape(0xFF27375F, 560f, 80f, 780f, 80f, 810f, 480f, 700f, 480f, 672f, 190f, 640f, 480f, 530f, 480f)
+        val finder = app.container.finder
+        val start = SystemClock.elapsedRealtime()
+        val legs = finder.findAt(photo, Seed(0.75f, 0.15f))
+        println("WARDROBE first tap ${SystemClock.elapsedRealtime() - start} ms, works=${finder.works}")
+        assertEquals(true, finder.works)
+        assertTrue("$legs", legs != null && abs(legs.crop.left - 0.585f) < 0.03f && abs(legs.crop.bottom - 0.54f) < 0.03f)
+        val cut = repository.photos.crop(photo, legs!!.crop, hideBackground = true, seeds = legs.seeds)
+        assertEquals(Backdrop.HIDDEN_BY_SHAPE, cut.backdrop)
+        val between = cut.bitmap.getPixel(cut.bitmap.width / 2, cut.bitmap.height * 8 / 10) ushr 24
+        assertTrue("backdrop between the legs: $between", between < 60)
+        finder.release()
+    }
+
+    /** Pass `-e groupPhoto /data/local/tmp/photo.jpg` to run the whole flow on a photo of your own choosing. */
+    @Test fun aGroupPhotoGoesFromFileToCloset() {
+        val source = InstrumentationRegistry.getArguments().getString("groupPhoto")
+        assumeTrue("No group photo given", source != null)
+        val add = AddViewModel(repository, app.container.finder, app.contentResolver, SavedStateHandle())
+        val start = SystemClock.elapsedRealtime()
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { add.fromCapture(File(source!!).copyTo(add.newCaptureFile(), overwrite = true)) }
+        rule.waitUntil(WAIT) { add.ui.value.note != null }
+        val drafts = add.ui.value.session!!.drafts
+        println("WARDROBE ${add.ui.value.note} ${SystemClock.elapsedRealtime() - start} ms ${drafts.map { it.categoryId to it.guess }}")
+        assertTrue(add.ui.value.note!!, drafts.all { it.seeds.isNotEmpty() })
+        var saved = 0
+        InstrumentationRegistry.getInstrumentation().runOnMainSync { add.save { saved = it } }
+        rule.waitUntil(WAIT) { saved == drafts.size }
+        assertEquals(1, runBlocking { repository.current() }.garments.map { it.originalFile }.toSet().size)
+    }
+
     private fun pieces(outfit: String) = runBlocking { repository.current().itemsOf(outfit).map { it.garmentId } }
 
-    private companion object { const val WAIT = 90_000L }
+    private companion object {
+        /** An emulator without hardware help runs the networks hundreds of times slower than a phone: pass `-e waitSeconds 1500`. */
+        val WAIT = (InstrumentationRegistry.getArguments().getString("waitSeconds")?.toLong() ?: 90) * 1000
+    }
 }

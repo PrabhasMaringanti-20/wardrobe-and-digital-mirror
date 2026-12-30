@@ -1,0 +1,18 @@
+Automatic photo tools: credits
+==============================
+
+segmenter.onnx
+  MediaPipe "Magic Touch" interactive segmenter by Google, licensed under the Apache License 2.0 (LICENSE-2.0.txt).
+  Changed: converted from TensorFlow Lite to ONNX and stored as 16-bit numbers.
+  Model card: https://storage.googleapis.com/mediapipe-assets/Model%20Card%20MagicTouch.pdf
+  The card rules out segmenting people without their consent, and any surveillance or identification.
+
+clothing.onnx
+  MobileNetV3-Small by Google, with ImageNet weights from Keras Applications, licensed under the Apache License 2.0.
+  Changed: a new last layer, trained further on crops of photos from Open Images, converted to ONNX, stored as 16-bit numbers.
+  Open Images annotations are by Google LLC, licensed under CC BY 4.0. Its photos are listed as CC BY 2.0.
+  https://storage.googleapis.com/openimages/web/index.html
+  No Open Images photo is included in this app or its source code.
+
+ONNX Runtime
+  Copyright (c) Microsoft Corporation, MIT License. https://github.com/microsoft/onnxruntime

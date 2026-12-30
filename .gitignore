@@ -9,3 +9,7 @@ captures/
 *.apk
 *.keystore
 *.jks
+
+work/
+.venv/
+__pycache__/

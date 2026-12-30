@@ -21,11 +21,14 @@ class ImageStore(root: File, private val now: () -> Long = System::currentTimeMi
         val dir = dir(images, kind)
         val temp = File.createTempFile("in-", ".part", dir)
         try {
-            val sha = temp.outputStream().use { out -> copyHashed(input, out, maxBytes) }
+            val sha = temp.outputStream().use { out ->
+                copyHashed(input, out, maxBytes).also { out.fd.sync() } // On disk before any row points at it.
+            }
             val name = "$sha.${extension.lowercase()}"
             require(isSafeName(name)) { "Unsupported image type" }
             val target = File(dir, name)
-            if (target.exists()) {
+            // The name promises the content. A different length means an earlier copy was cut short, so replace it.
+            if (target.exists() && target.length() == temp.length()) {
                 // Fresh timestamp keeps a file that is about to be referenced out of the next sweep.
                 target.setLastModified(now())
             } else if (!temp.renameTo(target)) {
@@ -87,6 +90,13 @@ class ImageStore(root: File, private val now: () -> Long = System::currentTimeMi
                 .filter { time - it.lastModified() >= graceMillis }.forEach { it.delete() }
         }
         return SweepReport(moved, bytes, recovered, purged)
+    }
+
+    /** Which of these files exist, after moving any back out of the holding folder. */
+    fun recover(refs: Set<ImageRef>): Set<ImageRef> = refs.filterTo(HashSet()) { ref ->
+        if (exists(ref)) return@filterTo true
+        val held = File(File(quarantine, ref.kind.dir), ref.name)
+        isSafeName(ref.name) && held.isFile && held.renameTo(File(dir(images, ref.kind), ref.name))
     }
 
     fun totalBytes(): Long = list().sumOf { it.bytes }

@@ -52,6 +52,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import com.offlinewardrobe.app.R
+import com.offlinewardrobe.app.data.Backdrop
+import com.offlinewardrobe.app.data.GarmentDraft
 import com.offlinewardrobe.core.Categories
 import com.offlinewardrobe.core.CropRect
 
@@ -76,6 +78,14 @@ fun CropScreen(vm: AddViewModel, ui: AddUi, onSaved: (Int) -> Unit, onClose: () 
         val preview = ui.previews[draft.id]
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             CropEditor(ui, session, vm)
+            if (ui.finding) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    CircularProgressIndicator(Modifier.size(24.dp))
+                    Text("Looking for clothes on this phone…", Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                    TextButton(vm::markByHand) { Text("Mark by hand") }
+                }
+            }
+            ui.note?.let { Notice(it) }
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 session.drafts.forEachIndexed { i, d ->
                     FilterChip(i == session.selected, { vm.select(i) }, { Text("${i + 1}. " + d.name.ifBlank { Categories.builtIn.first { it.id == d.categoryId }.name }) })
@@ -87,16 +97,21 @@ fun CropScreen(vm: AddViewModel, ui: AddUi, onSaved: (Int) -> Unit, onClose: () 
                     if (preview != null) Image(preview.bitmap.asImageBitmap(), "Preview of item ${session.selected + 1}", Modifier.padding(4.dp), contentScale = ContentScale.Fit)
                 }
                 Column(Modifier.weight(1f)) {
-                    SwitchRow("Hide plain background", draft.hideBackground, "The original photo is kept as it is") { on -> vm.update { it.copy(hideBackground = on) } }
+                    SwitchRow("Remove background", draft.hideBackground, "The original photo is kept as it is") { on -> vm.update { it.copy(hideBackground = on) } }
                     if (draft.hideBackground && preview != null) {
                         Text(
-                            if (preview.backgroundHidden) "Check the preview. Pale clothes on a pale wall can lose parts." else "No plain background found, so the whole crop is kept.",
+                            when (preview.backdrop) {
+                                Backdrop.HIDDEN_BY_SHAPE -> "Check the preview. If a part is missing, move the box or turn this off."
+                                Backdrop.HIDDEN_BY_COLOUR -> "Check the preview. Pale clothes on a pale wall can lose parts."
+                                Backdrop.KEPT -> "No clear item found, so the whole box is kept."
+                            },
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
             }
             EdgeSliders(draft.crop) { crop -> vm.update { it.copy(crop = crop) } }
+            suggestion(draft)?.let { Notice(it, warning = draft.unsure || draft.guess?.sure == false) }
             key(draft.id) {
                 GarmentFields(
                     draft.name, { v -> vm.update { it.copy(name = v) } }, "Leave empty to use the colour and category",
@@ -109,7 +124,7 @@ fun CropScreen(vm: AddViewModel, ui: AddUi, onSaved: (Int) -> Unit, onClose: () 
         }
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ui.error?.let { Notice(it, warning = true) }
-            Button({ vm.save(onSaved) }, Modifier.fillMaxWidth(), enabled = !ui.busy) {
+            Button({ vm.save(onSaved) }, Modifier.fillMaxWidth(), enabled = !ui.busy && !ui.finding) {
                 Text(if (ui.busy) "Saving…" else if (session.drafts.size == 1) "Save item" else "Save ${session.drafts.size} items")
             }
         }
@@ -122,7 +137,18 @@ fun CropScreen(vm: AddViewModel, ui: AddUi, onSaved: (Int) -> Unit, onClose: () 
     )
 }
 
-/** Drag inside a box to move it, or a corner to resize it. Tap another box to select it. */
+/** Says what the app guessed. Disappears once the owner picks a category. */
+private fun suggestion(draft: GarmentDraft): String? {
+    val name = Categories.builtIn.firstOrNull { it.id == draft.guess?.categoryId }?.name
+    return when {
+        draft.unsure -> "Not sure what this is. Choose a category."
+        name == null -> null
+        draft.guess?.sure == true -> "Looks like: $name. Change it below if that's wrong. Kurtas and sarees need \"Ethnic wear\"."
+        else -> "Maybe: $name. Please check the category."
+    }
+}
+
+/** Drag inside a box to move it, or a corner to resize it. Tap another box to select it, or an unmarked item to add it. */
 @Composable
 private fun CropEditor(ui: AddUi, session: AddSession, vm: AddViewModel) {
     val photo = ui.photo!!
@@ -135,7 +161,11 @@ private fun CropEditor(ui: AddUi, session: AddSession, vm: AddViewModel) {
             Canvas(
                 Modifier.fillMaxSize().testTag("crop-editor")
                     .pointerInput(photo) {
-                        detectTapGestures { at -> hit(live, at.x / size.width, at.y / size.height)?.let(vm::select) }
+                        detectTapGestures { at ->
+                            val x = at.x / size.width
+                            val y = at.y / size.height
+                            hit(live, x, y)?.let(vm::select) ?: vm.addAt(x, y)
+                        }
                     }
                     .pointerInput(photo) {
                         var handle: CropRect.Handle? = null
